@@ -126,4 +126,4 @@ python Tests/web_qa.py http://127.0.0.1:8766/
 - 생물·과학 자료와 검토 내역: [SCIENCE.md](SCIENCE.md) (MBRIS, 국립생태원, WoRMS, 인천시 자료 등)
 - 그림·소리·글꼴 출처: [ASSETS.md](ASSETS.md), 글꼴 라이선스: [Licenses](Licenses) (Jua, Pretendard — SIL OFL 1.1)
 - 생성형 AI 활용: 배경·지도·생물·마스코트 그림 생성(OpenAI 이미지 생성), 코드 작성 보조(생성형 AI 코딩 도구). 과학 내용은 공개 자료와 대조했습니다.
-- 게임 그림·코드의 재사용은 제작자에게 문의해 주세요. 과학 자료는 각 제공 기관의 이용 조건을 따릅니다.
+- 별도의 오픈소스 라이선스를 부여하지 않으므로 게임 그림·코드의 모든 권리는 제작자에게 있습니다. 복제·수정·재배포 등 이용은 먼저 제작자에게 문의해 주세요([GitHub @neruel](https://github.com/neruel)). 과학 자료는 각 제공 기관의 이용 조건을 따릅니다.
