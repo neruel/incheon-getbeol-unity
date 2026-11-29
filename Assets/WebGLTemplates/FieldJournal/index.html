@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#183d45"><title>인천 갯벌 탐험 2.0</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#183d45;color:#fff4db;font:600 18px system-ui,sans-serif}#unity-canvas{display:block;width:100vw;height:100dvh;touch-action:none;outline:none}#loading,#turn{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px}h1{font-family:serif;font-size:clamp(30px,6vw,66px);margin:10px}p{line-height:1.6}progress{width:220px;accent-color:#efc15a}#turn{display:none;background:#183d45;z-index:3}@media(orientation:portrait) and (max-width:900px){#turn{display:grid}}</style></head>
+<body><canvas id="unity-canvas" tabindex="0" aria-label="인천 갯벌 탐험 게임"></canvas><div id="loading"><small>INCHEON FIELD JOURNAL</small><h1>인천 갯벌 탐험</h1><p id="status">탐험 수첩을 여는 중…</p><progress id="bar" max="1" value="0"></progress></div><aside id="turn"><h1>가로로 만나는 갯벌</h1><p>기기를 가로로 돌려 탐험을 시작하세요.</p></aside>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script><script>
+const canvas=document.getElementById('unity-canvas');
+createUnityInstance(canvas,{
+ dataUrl:'Build/{{{ DATA_FILENAME }}}', frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',codeUrl:'Build/{{{ CODE_FILENAME }}}',
+ streamingAssetsUrl:'StreamingAssets',companyName:'Coastal Field Journal',productName:'Incheon Getbeol Explorer',productVersion:'2.0.0',
+ devicePixelRatio:Math.min(devicePixelRatio,2)
+},p=>document.getElementById('bar').value=p).then(()=>{document.getElementById('loading').remove();canvas.focus();}).catch(e=>{document.getElementById('status').textContent='탐험을 시작할 수 없습니다. '+e;console.error(e);});
+</script></body></html>

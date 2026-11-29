@@ -1,0 +1,544 @@
+{
+  "creatures": [
+    {
+      "id": "chilge",
+      "name": "칠게",
+      "sci": "Macrophthalmus japonicus",
+      "category": "갑각류",
+      "stage": "songdo",
+      "description": "펄은 갯벌의 고운 진흙이에요. 칠게는 펄에 굴을 파고 살아요.",
+      "habitat": "밀물 때 잠기고 썰물 때 드러나는 진흙 갯벌",
+      "food": "숟가락 같은 집게로 펄을 떠서 미세조류와 유기물을 걸러 먹어요",
+      "feature": "눈은 긴 눈자루 끝에 있고, 등딱지는 가로로 넓어요",
+      "hint": "눈이 길게 솟고 등딱지가 옆으로 넓은 게",
+      "status": null,
+      "sources": [
+        "인천발전연구원 보고서 99-06(1999)",
+        "IDI 도시연구 10호(2016)",
+        "SBS 아암유수지 보도"
+      ],
+      "motion": "burrow",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000010134"
+    },
+    {
+      "id": "bangge",
+      "name": "방게",
+      "sci": "Helice tridens",
+      "category": "갑각류",
+      "stage": "songdo",
+      "description": "갈대가 자라는 갯벌 윗부분에 굴을 파고 살아요. 네모에 가까운 등딱지 가장자리에 뾰족한 돌기가 있어요.",
+      "habitat": "갯벌 윗부분과 염습지",
+      "food": "갈대잎처럼 썩은 유기물을 주로 먹는 잡식성이에요",
+      "feature": "등딱지의 너비는 약 3cm까지 자라요",
+      "hint": "등딱지가 둥근 네모이고 집게 크기가 비슷한 게",
+      "status": null,
+      "sources": [
+        "SBS 아암유수지 보도",
+        "국립생물자원관",
+        "IDI 도시연구 10호(2016)"
+      ],
+      "motion": "scuttle",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000008075"
+    },
+    {
+      "id": "minchaengi",
+      "name": "민챙이",
+      "sci": "Bullacta caurina",
+      "category": "연체동물",
+      "stage": "songdo",
+      "description": "껍데기가 아주 얇은 갯벌 고둥이에요. 민챙이는 매립 전 송도 갯벌에서 조사된 기록이 있어요.",
+      "habitat": "펄갯벌, 펄과 모래가 섞인 갯벌",
+      "food": "갯벌 표면의 유기물을 먹어요",
+      "feature": "봄이 되면 젤리 같은 알덩이를 낳아요",
+      "hint": "말랑한 몸에 얇고 반투명한 껍데기를 얹은 생물",
+      "status": null,
+      "sources": [
+        "환경운동연합 인천 (송도 매립 전 기록)",
+        "서울대 해양저서생태학연구실"
+      ],
+      "motion": "none",
+      "url": "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/533828"
+    },
+    {
+      "id": "dongjuk",
+      "name": "동죽",
+      "sci": "Mactra quadrangularis",
+      "category": "연체동물",
+      "stage": "songdo",
+      "description": "예전 송도 갯벌 조사에 이름이 올라 있는 조개예요. 바닷물을 빨아들여 먹이를 걸러요.",
+      "habitat": "조간대 아래쪽부터 얕은 바다의 모래나 모래펄 바닥",
+      "food": "바닷물 속 작은 유기물을 걸러 먹어요",
+      "feature": "물을 넣고 빼는 관(수관)이 2개 있어요",
+      "hint": "통통한 껍데기에 둥근 성장 줄이 겹겹이 난 조개",
+      "status": null,
+      "sources": [
+        "정책브리핑 칼럼",
+        "인천발전연구원 보고서 99-06(1999)"
+      ],
+      "motion": "none",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000023085"
+    },
+    {
+      "id": "jeoeosae",
+      "name": "저어새",
+      "sci": "Platalea minor",
+      "category": "기타",
+      "group": "조류",
+      "stage": "songdo",
+      "description": "주걱처럼 생긴 부리를 물속에서 좌우로 저어 먹이를 잡아요. 세계적으로 드문 새인데, 인천 남동유수지에서 새끼를 키워요.",
+      "habitat": "갯벌과 얕은 물가 (번식지: 남동유수지, 강화 남단 섬)",
+      "food": "작은 물고기와 새우·게 같은 갑각류를 주로 먹어요",
+      "feature": "봄에 와서 새끼를 키우는 여름 철새예요",
+      "hint": "하얀 몸에 검은 주걱 모양 부리를 가진 새",
+      "status": "멸종위기 야생생물 I급 · 천연기념물",
+      "sources": [
+        "인천시 보도자료(2022-06-30)",
+        "한국민족문화대백과"
+      ],
+      "motion": "bob",
+      "url": "https://www.nie.re.kr/nie/pgm/edSpecies/view.do?menuNo=200121&speciesSn=27"
+    },
+    {
+      "id": "geommeorigalmaegi",
+      "name": "검은머리갈매기",
+      "sci": "Saundersilarus saundersi",
+      "category": "기타",
+      "group": "조류",
+      "stage": "songdo",
+      "description": "새끼를 키우는 철에는 머리가 까맣게 변하는 작은 갈매기예요. 송도에서도 번식이 기록됐어요.",
+      "habitat": "갯벌에서 먹이를 찾고, 매립지 땅 위에 둥지를 틀어요",
+      "food": "작은 물고기와 게·새우 같은 무척추동물을 먹어요",
+      "feature": "번식기에는 머리가 검고, 겨울에는 흰 머리에 검은 점이 남아요",
+      "hint": "검은 두건을 쓴 듯한 작은 갈매기",
+      "status": "멸종위기 야생생물 II급",
+      "sources": [
+        "국립생태원 멸종위기종 포털",
+        "2022년 송도 번식 약 2,900마리 (세계 번식 개체군의 약 11%)"
+      ],
+      "motion": "bob",
+      "url": "https://www.nie.re.kr/nie/bbs/BMSR00085/view.do?boardId=695967432&menuNo=200347"
+    },
+    {
+      "id": "malttukmangdungeo",
+      "name": "말뚝망둥어",
+      "sci": "Periophthalmus modestus",
+      "category": "어류",
+      "stage": "ganghwa",
+      "description": "물 밖에서도 숨을 쉬며 갯벌 위를 오가는 물고기예요. 가슴지느러미로 몸을 받치고 폴짝 움직여요.",
+      "habitat": "강 하구 갯벌에 구멍을 파고 살아요",
+      "food": "작은 갑각류, 곤충 등을 잡아먹어요",
+      "feature": "눈이 머리 위로 튀어나와 있고 몸길이는 7~10cm쯤이에요",
+      "hint": "개구리처럼 튀어나온 눈으로 펄 위를 폴짝 뛰는 물고기",
+      "status": null,
+      "sources": [
+        "인천발전연구원 보고서 99-06(1999)",
+        "갯벌키퍼스 강화 시민 모니터링"
+      ],
+      "note": "짱뚱어는 인천 서식 근거가 부족해 말뚝망둥어로 바꿈",
+      "motion": "jump",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000013348"
+    },
+    {
+      "id": "nongge",
+      "name": "농게",
+      "sci": "Tubuca arcuata",
+      "category": "갑각류",
+      "stage": "ganghwa",
+      "description": "수컷은 한쪽 집게발이 아주 크고 붉어요. 큰 집게는 왼쪽일 수도, 오른쪽일 수도 있어요.",
+      "habitat": "펄갯벌 윗부분에 굴을 파고 살아요",
+      "food": "갯벌 흙 속의 미세조류와 유기물을 걸러 먹어요",
+      "feature": "큰 집게는 구애와 싸움에 쓰고, 먹이는 작은 집게로 먹어요",
+      "hint": "빨간 큰 집게 하나를 든 갯벌 게",
+      "status": null,
+      "sources": [
+        "인천발전연구원 보고서 99-06(1999)",
+        "오마이뉴스(2018) 동막 갯벌"
+      ],
+      "motion": "wave",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000018514"
+    },
+    {
+      "id": "gamurakjogae",
+      "name": "가무락조개",
+      "sci": "Cyclina sinensis",
+      "category": "연체동물",
+      "stage": "ganghwa",
+      "description": "모시조개라고도 불러요. 펄갯벌 속에 묻혀 살아요.",
+      "habitat": "펄갯벌 속",
+      "food": "바닷물 속 작은 유기물을 걸러 먹어요",
+      "feature": "껍데기가 둥글고 두꺼우며 촘촘한 성장 줄이 있어요",
+      "hint": "동전처럼 둥글고 촘촘한 줄이 있는 두꺼운 조개",
+      "status": null,
+      "sources": [
+        "수산인신문 칼럼(2024)",
+        "오마이뉴스 동막 갯벌",
+        "IDI 도시연구 10호(2016) 동만도"
+      ],
+      "motion": "none",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000021578"
+    },
+    {
+      "id": "huinippalchamgaetjireongi",
+      "name": "흰이빨참갯지렁이",
+      "sci": "Paraleonnates uschakovi",
+      "category": "기타",
+      "group": "환형동물",
+      "stage": "ganghwa",
+      "description": "몸이 아주 길고 마디가 많은 갯지렁이예요. 강화 동검도에서는 몸길이 약 2m에 이르는 개체가 기록됐어요.",
+      "habitat": "갯벌 윗부분",
+      "food": "갯벌 바닥에 붙은 아주 작은 생물인 규조류를 먹어요",
+      "feature": "여러 갈래로 판 굴을 따라 물과 산소가 갯벌 속을 오갈 수 있어요",
+      "hint": "수많은 마디를 잇고 갯벌 속에서 꿈틀대는 긴 지렁이",
+      "status": "해양보호생물",
+      "sources": [
+        "인천녹색연합(인천in)",
+        "해양수산부 2026년 3월 이달의 해양생물"
+      ],
+      "motion": "wriggle",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000012831"
+    },
+    {
+      "id": "chilmyeoncho",
+      "name": "칠면초",
+      "sci": "Suaeda japonica",
+      "category": "기타",
+      "group": "식물",
+      "stage": "ganghwa",
+      "description": "소금기 있는 갯벌에서 자라는 한해살이풀이에요. 봄에는 초록색이다가 가을이 되면 붉은 자주색으로 변해요.",
+      "habitat": "펄갯벌 윗부분, 염습지",
+      "food": "식물이라 햇빛으로 스스로 양분을 만들어요",
+      "feature": "가을이면 갯벌에 빨간 카펫을 깐 것처럼 보여요",
+      "hint": "가을 갯벌을 빨갛게 물들이는 풀",
+      "status": null,
+      "sources": [
+        "황지원 외(2022) KCI 논문, 강화 남부 염습지",
+        "인천발전연구원 보고서 99-06(1999)"
+      ],
+      "motion": "sway",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000025418"
+    },
+    {
+      "id": "noranburibaengno",
+      "name": "노랑부리백로",
+      "sci": "Egretta eulophotes",
+      "category": "기타",
+      "group": "조류",
+      "stage": "ganghwa",
+      "description": "번식기에는 부리가 노란색인 하얀 백로예요. 부리가 길고 끝이 뾰족해요.",
+      "habitat": "갯벌과 얕은 물가",
+      "food": "얕은 물에서 물고기, 게, 새우 등을 잡아먹어요",
+      "feature": "번식기에는 머리 뒤에 긴 장식깃이 나요",
+      "hint": "노란 부리를 가진 하얀 새",
+      "status": "멸종위기 야생생물 I급 · 천연기념물",
+      "sources": [
+        "인천발전연구원 보고서 99-06(1999), 강화도 103마리 관찰"
+      ],
+      "motion": "bob",
+      "url": "https://www.nie.re.kr/nie/pgm/edSpecies/view.do?menuNo=200121&speciesSn=23"
+    },
+    {
+      "id": "huinbalnongge",
+      "name": "흰발농게",
+      "sci": "Austruca lactea",
+      "category": "갑각류",
+      "stage": "yeongjong",
+      "description": "수컷은 하얗고 커다란 집게발 하나를 흔들어 암컷을 부르고 경쟁자에게 경고해요. 인천시를 대표하는 깃대종이에요.",
+      "habitat": "모래와 펄이 섞인 갯벌 가장 위쪽에 40~50cm 깊이 굴을 파요",
+      "food": "작은 집게로 흙 속 유기물을 걸러 먹어요",
+      "feature": "몸은 1.4cm쯤인데 큰 집게는 몸의 2배가 넘기도 해요",
+      "hint": "몸보다 큰 하얀 집게 하나를 흔드는 작은 게",
+      "status": "멸종위기 야생생물 II급 · 해양보호생물",
+      "sources": [
+        "경향신문(2020) 영종2지구 약 203만 마리",
+        "한국일보(2025)"
+      ],
+      "motion": "wave",
+      "url": "https://www.nie.re.kr/nie/main/contents.do?menuNo=200122"
+    },
+    {
+      "id": "bajirak",
+      "name": "바지락",
+      "sci": "Ruditapes philippinarum",
+      "category": "연체동물",
+      "stage": "yeongjong",
+      "description": "장봉도 갯벌 관련 자료에 등장하는 조개예요. 껍데기 무늬는 개체마다 달라요.",
+      "habitat": "모래와 펄이 섞인 갯벌",
+      "food": "바닷물 속 작은 유기물을 걸러 먹어요",
+      "feature": "물을 넣고 빼는 관(수관)이 2개 있어요",
+      "hint": "가로와 세로 줄이 그물처럼 만나는 조개",
+      "status": null,
+      "sources": [
+        "인천시 '인천의 주요 갯벌'",
+        "정책브리핑 칼럼"
+      ],
+      "motion": "none",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000024900"
+    },
+    {
+      "id": "gul",
+      "name": "굴",
+      "sci": "Magallana gigas",
+      "category": "연체동물",
+      "stage": "yeongjong",
+      "description": "굴은 바위처럼 딱딱한 곳에 붙어 살아요. 굴이 모여 자라면 그 사이에 작은 생물이 숨을 곳이 생겨요.",
+      "habitat": "바위, 단단한 바닥, 양식장",
+      "food": "바닷물에서 식물성 플랑크톤과 작은 유기물을 걸러 먹어요",
+      "feature": "껍데기가 울퉁불퉁하고 자라는 곳에 따라 모양이 달라요",
+      "hint": "울퉁불퉁 돌처럼 바위에 붙은 조개",
+      "status": null,
+      "sources": [
+        "정책브리핑 칼럼",
+        "인천시 '인천의 주요 갯벌'",
+        "한국일보(2023)"
+      ],
+      "motion": "none",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000010173"
+    },
+    {
+      "id": "hwanghaebidangodung",
+      "name": "황해비단고둥",
+      "sci": "Umbonium thomasi",
+      "category": "연체동물",
+      "stage": "yeongjong",
+      "description": "지붕처럼 솟은 부분이 낮고 껍데기가 반짝이는 작은 고둥이에요. 모래나 진흙 갯벌에 살아요.",
+      "habitat": "모래갯벌, 모래와 펄이 섞인 갯벌",
+      "food": "종의 먹이는 자료를 더 확인하고 있어요",
+      "feature": "껍데기에는 지그재그 줄무늬가 있어요",
+      "hint": "구불구불 줄무늬가 있는 납작한 동전 같은 고둥",
+      "status": null,
+      "sources": [
+        "인천발전연구원 보고서 99-06(1999) 을왕리",
+        "IDI 도시연구 10호(2016)"
+      ],
+      "motion": "none",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000025791"
+    },
+    {
+      "id": "yeopnangge",
+      "name": "엽낭게",
+      "sci": "Scopimera globosa",
+      "category": "갑각류",
+      "stage": "yeongjong",
+      "description": "모래에서 먹이를 골라낸 뒤 남은 모래를 작은 공처럼 뭉쳐 굴 주변에 남겨요.",
+      "habitat": "모래갯벌",
+      "food": "모래 속 유기물",
+      "feature": "크기가 1~2cm밖에 안 되는 작은 게예요",
+      "hint": "굴 옆에 모래 구슬을 잔뜩 만들어 놓는 작은 게",
+      "status": null,
+      "sources": [
+        "IDI 도시연구 10호(2016) 자월도",
+        "이화여대 석사논문(인천 개체군)",
+        "영종 시민 기록"
+      ],
+      "motion": "burrow",
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000016180"
+    },
+    {
+      "id": "geommeorimultteosae",
+      "name": "검은머리물떼새",
+      "sci": "Haematopus ostralegus",
+      "category": "기타",
+      "group": "조류",
+      "stage": "yeongjong",
+      "description": "검은색과 흰색 몸에 길고 붉은 부리를 가진 새예요. 인천시가 장봉도 갯벌의 주요 조류로 소개해요.",
+      "habitat": "갯벌과 바닷가",
+      "food": "조개와 굴, 게와 갯지렁이 등을 먹어요",
+      "feature": "긴 부리로 갯벌 속을 찔러 먹이를 찾아요",
+      "hint": "검정·흰 옷에 당근색 긴 부리를 가진 새",
+      "status": "멸종위기 야생생물 II급 · 천연기념물",
+      "sources": [
+        "정책브리핑 칼럼(장봉도)",
+        "인천시 자료"
+      ],
+      "motion": "bob",
+      "url": "https://www.nie.re.kr/nie/pgm/edSpecies/view.do?menuNo=200133&speciesSn=37"
+    }
+  ],
+  "stages": [
+    {
+      "id": "songdo",
+      "name": "송도 갯벌",
+      "subtitle": "새와 게의 갯벌 · 습지보호지역",
+      "timeLimit": 300,
+      "creatures": [
+        {
+          "id": "chilge",
+          "x": 49,
+          "y": 59,
+          "size": 5.3,
+          "rotate": -8,
+          "alpha": 0.96
+        },
+        {
+          "id": "bangge",
+          "x": 80,
+          "y": 49,
+          "size": 4.7,
+          "rotate": 12,
+          "alpha": 0.88
+        },
+        {
+          "id": "minchaengi",
+          "x": 70,
+          "y": 83,
+          "size": 4.3,
+          "alpha": 0.83
+        },
+        {
+          "id": "dongjuk",
+          "x": 26,
+          "y": 77,
+          "size": 4.1,
+          "rotate": 18,
+          "alpha": 0.85
+        },
+        {
+          "id": "jeoeosae",
+          "x": 62,
+          "y": 38,
+          "size": 5.9,
+          "alpha": 0.96
+        },
+        {
+          "id": "geommeorigalmaegi",
+          "x": 16,
+          "y": 43,
+          "size": 4.6,
+          "rotate": -4,
+          "alpha": 0.96
+        }
+      ],
+      "place": {
+        "title": "인천광역시 저어새 생태학습관 (남동유수지)",
+        "address": "인천 남동구 능허대로 562",
+        "tip": "송도 인근의 남동유수지에서 저어새를 알아볼 수 있어요. 운영 시간과 관찰 시기를 확인해요.",
+        "observation": "관찰 미션 · 새가 보이면 주걱 모양 부리로 물을 젓는지 살펴봐요.",
+        "mapQuery": "인천 저어새 생태학습관",
+        "visitUrl": "https://bfs-ecocenter.kr/sub/sub_0105.php"
+      }
+    },
+    {
+      "id": "ganghwa",
+      "name": "강화 남단 갯벌",
+      "subtitle": "고운 진흙이 펼쳐진 갯벌 · 천연기념물",
+      "timeLimit": 300,
+      "creatures": [
+        {
+          "id": "malttukmangdungeo",
+          "x": 45,
+          "y": 63,
+          "size": 6.4,
+          "rotate": 8,
+          "alpha": 0.96
+        },
+        {
+          "id": "nongge",
+          "x": 66,
+          "y": 73,
+          "size": 5.3,
+          "rotate": -8,
+          "alpha": 0.96
+        },
+        {
+          "id": "gamurakjogae",
+          "x": 26,
+          "y": 85,
+          "size": 4,
+          "alpha": 0.84
+        },
+        {
+          "id": "huinippalchamgaetjireongi",
+          "x": 82,
+          "y": 81,
+          "size": 6,
+          "rotate": -19,
+          "alpha": 0.89
+        },
+        {
+          "id": "chilmyeoncho",
+          "x": 17,
+          "y": 51,
+          "size": 5.4,
+          "alpha": 0.91
+        },
+        {
+          "id": "noranburibaengno",
+          "x": 77,
+          "y": 39,
+          "size": 5.9,
+          "alpha": 0.96
+        }
+      ],
+      "place": {
+        "title": "강화 동막해변",
+        "address": "인천 강화군 화도면 해안남로 1481",
+        "tip": "썰물에 갯벌이 드러나는 해변이에요. 가까운 분오리돈대에서는 강화 남단 갯벌을 내려다볼 수 있어요.",
+        "observation": "관찰 미션 · 멀리서 물길과 고운 진흙이 펼쳐진 곳을 찾아봐요.",
+        "mapQuery": "강화 동막해변",
+        "visitUrl": "https://www.ganghwa.go.kr/open_content/tour/tour/tourInfoDetail.do?tour_seq=111&tourdiv=recommend"
+      }
+    },
+    {
+      "id": "yeongjong",
+      "name": "영종도·장봉도 갯벌",
+      "subtitle": "모래와 펄이 섞인 체험 갯벌",
+      "timeLimit": 300,
+      "creatures": [
+        {
+          "id": "huinbalnongge",
+          "x": 53,
+          "y": 56,
+          "size": 5,
+          "rotate": 6,
+          "alpha": 0.96
+        },
+        {
+          "id": "bajirak",
+          "x": 30,
+          "y": 76,
+          "size": 4.3,
+          "rotate": -15,
+          "alpha": 0.88
+        },
+        {
+          "id": "gul",
+          "x": 82,
+          "y": 46,
+          "size": 4.8,
+          "rotate": -15,
+          "alpha": 0.92
+        },
+        {
+          "id": "hwanghaebidangodung",
+          "x": 71,
+          "y": 84,
+          "size": 3.8,
+          "alpha": 0.82
+        },
+        {
+          "id": "yeopnangge",
+          "x": 15,
+          "y": 60,
+          "size": 4.7,
+          "alpha": 0.86
+        },
+        {
+          "id": "geommeorimultteosae",
+          "x": 34,
+          "y": 38,
+          "size": 5.3,
+          "rotate": -4,
+          "alpha": 0.96
+        }
+      ],
+      "place": {
+        "title": "장봉도 한들해수욕장",
+        "address": "인천 옹진군 북도면 장봉로465번길 70",
+        "tip": "장봉도로 가는 배의 운항 여부를 확인해요. 영종도에서는 마시안 갯벌체험장의 운영 일정을 확인해요.",
+        "observation": "관찰 미션 · 썰물 때 드러난 모래 바닥에 물결 모양 줄이 있는지 살펴봐요.",
+        "mapQuery": "장봉도 한들해수욕장",
+        "visitUrl": "https://isum.incheon.go.kr/spot/view.do?key=2407020020&spotSn=2407300065"
+      }
+    }
+  ]
+}
