@@ -9,7 +9,8 @@ namespace Getbeol
         public string id, name, sci, category, stage, description, habitat, food, feature, hint, status, motion, url;
         public string[] sources;
     }
-    [Serializable] public class Spot { public string id; public float x, y, size, rotate, alpha; }
+    /// <summary>Hiding spot in painting percentages; (ax, ay) is the alternate spot used on some replays.</summary>
+    [Serializable] public class Spot { public string id; public float x, y, size, rotate, alpha, ax, ay; public bool HasAlt => ax > 0 && ay > 0; }
     [Serializable] public class Place { public string title, address, tip, observation, mapQuery, visitUrl; }
     [Serializable] public class Coast { public string id, name, subtitle; public int timeLimit; public Spot[] creatures; public Place place; }
     [Serializable] public class Catalog { public Species[] creatures; public Coast[] stages; }

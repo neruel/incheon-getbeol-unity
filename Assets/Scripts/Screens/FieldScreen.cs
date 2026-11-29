@@ -32,6 +32,10 @@ namespace Getbeol
 
         Coast Stage => run.Stage;
         int rankAtStart;
+        Vector2[] home;   // this run's hiding spot per creature (world points)
+        /// <summary>QA: -1 = normal (alternates only on replays), 0 = always usual spots, 1 = always alternates.</summary>
+        public static int ForceVariant = -1;
+        static readonly Color[] Light = { new Color(1f, .99f, .96f), new Color(1f, .95f, .87f), new Color(.98f, .95f, .97f) };
 
         public FieldScreen(int region) { this.region = region; }
 
@@ -42,12 +46,22 @@ namespace Getbeol
             scene = CoastScene.Create(Root, region);
             int n = Stage.creatures.Length;
             targets = new RectTransform[n]; arts = new Image[n];
+            // replays shuffle some creatures to their alternate spot so a coast can't be solved from memory
+            bool replay = G.Journal.Best(Stage.id) != null;
+            home = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                var sp = Stage.creatures[i];
+                bool alt = sp.HasAlt && (ForceVariant == 1 || (ForceVariant == -1 && replay && Random.value < .5f));
+                home[i] = alt ? CoastScene.FromPercent(sp.ax, sp.ay) : CoastScene.FromPercent(sp.x, sp.y);
+            }
             for (int i = 0; i < n; i++)
             {
                 var spot = Stage.creatures[i];
                 float size = Mathf.Max(51, spot.size * CoastScene.W / 100);
-                var img = UIKit.Img(scene.Creatures, "Creatures/" + spot.id, Anchor.Center, CoastScene.FromPercent(spot.x, spot.y), new Vector2(size, size),
-                    new Color(1, 1, 1, spot.alpha <= 0 ? 1 : spot.alpha), true);
+                // tinted to each coast's light so specimens sit in the painting rather than on top of it
+                var light = Light[region]; light.a = spot.alpha <= 0 ? 1 : spot.alpha;
+                var img = UIKit.Img(scene.Creatures, "Creatures/" + spot.id, Anchor.Center, home[i], new Vector2(size, size), light, true);
                 // soft contact shadow so specimens sit in the mud instead of floating on it
                 var shadow = UIKit.Img(img.transform, "shadow", Anchor.Bottom, new Vector2(0, size * .08f), new Vector2(size * .9f, size * .2f), new Color(0, 0, 0, .35f));
                 shadow.transform.SetAsFirstSibling();
@@ -144,7 +158,7 @@ namespace Getbeol
             G.Sound("hint");
             lastProgress = run.Elapsed; HideHelper();
             hintUntil = run.Elapsed + 3.2f;
-            var pos = CoastScene.FromPercent(Stage.creatures[run.Selected].x, Stage.creatures[run.Selected].y);
+            var pos = home[run.Selected];
             if (scene.Zoom > 1.01f) scene.Focus(pos);
             RefreshHud();
         }
@@ -192,7 +206,7 @@ namespace Getbeol
                 var spot = Stage.creatures[i]; var art = targets[i];
                 string motion = G.Species[spot.id].motion;
                 float phase = time * 2 + i;
-                Vector2 pos = CoastScene.FromPercent(spot.x, spot.y);
+                Vector2 pos = home[i];
                 float angle = -spot.rotate;
                 if (!still)
                 {
@@ -222,7 +236,7 @@ namespace Getbeol
             if (hint)
             {
                 var s = Stage.creatures[run.Selected];
-                hintRing.anchoredPosition = CoastScene.FromPercent(s.x, s.y);
+                hintRing.anchoredPosition = home[run.Selected];
                 float k = 1 + Mathf.Sin(Time.unscaledTime * 6) * .08f;
                 float size = Mathf.Max(90, s.size * CoastScene.W / 100 * 1.8f);
                 hintRing.sizeDelta = new Vector2(size, size) * k;
@@ -232,6 +246,7 @@ namespace Getbeol
         // ------------------------------------------------------------------ QA hooks (developer only, see QAHooks)
         public void QADiscover(int slot) { if (slot >= 0 && slot < run.Total && !run.IsFound(slot)) Discover(slot); }
         public void QAHint() => UseHint();
+        public void QAReveal() { reveal = true; scene.SetView(1, Vector2.zero); }
         public void QAZoom(float zoom) => scene.SetView(zoom, Vector2.zero);
         public void QASkip(int seconds) { for (int i = 0; i < seconds; i++) if (run.Tick(1)) { OnTimeout(); break; } }
         /// <summary>Screen position of a creature (for automated click tests).</summary>

@@ -32,6 +32,10 @@ namespace Getbeol.Tests
                     Assert.That(spot.y, Is.InRange(33f, 90f), c.id + " must sit on the flat, under the horizon");
                     bool underTray = spot.y > 77 && spot.x > 27 && spot.x < 73;
                     Assert.IsFalse(underTray, c.id + " is hidden by the clue tray");
+                    Assert.IsTrue(spot.HasAlt, c.id + " needs an alternate spot for replays");
+                    Assert.That(spot.ax, Is.InRange(10f, 90f), c.id + " alt x (kept off cropped screen edges)");
+                    Assert.That(spot.ay, Is.InRange(33f, 90f), c.id + " alt y");
+                    Assert.IsFalse(spot.ay > 77 && spot.ax > 27 && spot.ax < 73, c.id + " alt is hidden by the clue tray");
                     Assert.IsNotNull(Resources.Load<Sprite>("Creatures/" + c.id), c.id + " sprite");
                 }
             }
