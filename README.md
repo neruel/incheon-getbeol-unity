@@ -2,6 +2,12 @@
 
 > 인천의 자연에서 과학을 발견하다.
 
+### ▶ [지금 플레이하기 — neruel.github.io/incheon-getbeol-unity](https://neruel.github.io/incheon-getbeol-unity/)
+
+브라우저에서 바로 실행됩니다(설치·로그인 없음, 약 13 MB). 데스크톱 브라우저와 휴대폰·태블릿 **가로 화면**을 기준으로 만들었습니다.
+
+[![인천 갯벌 탐험 2.0 타이틀 화면](docs/screenshots/01-title.png)](https://neruel.github.io/incheon-getbeol-unity/)
+
 인천의 세 갯벌(송도 · 강화 남단 · 영종·장봉)을 탐험하며 관찰 단서로 생물 18종을 찾아 도감을 채우는 **Unity 2.5D 생태 탐험 게임**입니다. 인천 갯벌의 생물다양성과 과학적 가치를 어린이와 시민이 직접 관찰하며 배울 수 있도록 만든 지역 과학문화 게임입니다. 원작 HTML 게임([neruel/incheon-getbeol](https://github.com/neruel/incheon-getbeol))의 규칙·생물 데이터·생물 그림을 이어받고, 화면·UI·연출은 Unity로 새로 만들었습니다.
 
 기획·개발 **@nerueldev** · 인천대학교 창의인재개발학과 · 2026 · 개인 제작 프로젝트 (학교·학과의 공식 제작물이 아닙니다)
@@ -84,6 +90,8 @@ Unity -batchmode -nographics -quit -projectPath . -executeMethod CoastBuild.Web 
 Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults Logs/editmode.xml
 ```
 
+배포: `main`은 Unity 소스, `gh-pages`는 웹 빌드 전용입니다. `Build/Web`의 내용(+ `.nojekyll`)을 `gh-pages` 브랜치 루트에 올리면 GitHub Pages가 배포합니다. GitHub Pages는 `.unityweb` 파일에 `Content-Encoding` 헤더를 붙이지 않으므로 **gzip + Decompression Fallback**(로더가 브라우저에서 직접 압축 해제) 설정을 유지해야 합니다.
+
 웹 빌드 확인(아무 정적 서버나 가능):
 
 ```bash
@@ -100,7 +108,8 @@ python Tests/web_qa.py http://127.0.0.1:8766/
 |---|---|
 | C# 컴파일 | 오류 0 |
 | EditMode 테스트 | 6 / 6 통과 (18종·3지역 데이터, 별점·시간 초과 규칙, 신규/재발견, 기록, 저장 직렬화, 트레이에 가려진 생물 없음) |
-| Unity Web 빌드 | 성공, 약 13 MB (data 7.2 MB + wasm 6.0 MB, gzip) |
+| Unity Web 빌드 | 성공, 약 13 MB (data 7.2 MB + wasm 6.0 MB, gzip + Decompression Fallback) |
+| GitHub Pages 배포 | `gh-pages` 브랜치에서 배포, 공개 URL에서 로딩(약 10초)·화면 전환·실제 클릭 발견·새로고침 후 저장 복원·굿즈 다운로드 확인, 콘솔 오류 0 |
 | 브라우저 실행(Edge, 로컬 HTTP) | 로딩·전 화면 이동·실제 포인터 클릭 발견·조석 버튼·굿즈 다운로드 확인, 콘솔 오류 0 |
 | 화면 비율 | 1280×720, 1600×720(휴대폰 가로), 1024×768(태블릿)에서 레이아웃 확인 |
 

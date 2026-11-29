@@ -2,7 +2,12 @@
 
 ## 현재 단계 — 2026-11-30
 
-PHASE 0–5 완료, PHASE 6은 **소스 업로드까지 완료 / 공개 배포는 승인 대기**.
+PHASE 0–6 완료. 저장소 공개 전환, GitHub Pages 배포 완료.
+
+- 소스: https://github.com/neruel/incheon-getbeol-unity (main)
+- 게임: https://neruel.github.io/incheon-getbeol-unity/ (gh-pages)
+- 공개 전 전체 이력 점검: 개인정보·인증 정보·지원서·원본 기획서 없음. 커밋 작성자 이메일 1건을 noreply 주소로 교체(파일 내용 변경 없음).
+- 재배포: `CoastBuild.Web` → `Build/Web` 내용과 `.nojekyll`을 gh-pages 브랜치에 커밋·push.
 
 ## 이번 세션에서 한 일 (Claude Code)
 
@@ -20,7 +25,6 @@ PHASE 0–5 완료, PHASE 6은 **소스 업로드까지 완료 / 공개 배포�
 
 ## 남은 문제 / 다음 작업
 
-- 공개 배포: 저장소가 비공개라 GitHub Pages(무료)는 공개 전환 또는 별도 공개 저장소가 필요 — 제작자 승인 후 진행.
 - 실제 모바일 기기 테스트(iOS Safari / Android Chrome) 미실시.
 - 마스코트: 원작 안내 게 재사용. 디자인 가이드의 탐험가 캐릭터 그림(투명 PNG)을 받으면 `Assets/Resources/Art/mascot.png` 교체로 반영 가능.
 - P1 후보: 상황별 마스코트 표정, 탐험가 등급, 효과음 다양화.
