@@ -22,7 +22,7 @@ namespace Getbeol
             UIKit.Img(Root, "vignette", Anchor.Fill, default, default, new Color(1, 1, 1, .7f));
 
             // ribbon + laurels + stars
-            var head = UIKit.Node(Safe, "Head", Anchor.Top, new Vector2(0, -12), new Vector2(700, 200)).Pivot(.5f, 1);
+            var head = UIKit.Node(Safe, "Head", Anchor.Top, new Vector2(0, -26), new Vector2(700, 200)).Pivot(.5f, 1);
             var lL = UIKit.Img(head, "laurel", Anchor.Top, new Vector2(-282, -8), new Vector2(84, 138));
             var lR = UIKit.Img(head, "laurel", Anchor.Top, new Vector2(282, -8), new Vector2(84, 138)); lR.rectTransform.localScale = new Vector3(-1, 1, 1);
             var ribbon = UIKit.Ribbon(head, "탐험 완료!", "coral", Anchor.Top, new Vector2(0, -12), 540, 44);
@@ -36,7 +36,7 @@ namespace Getbeol
             }
 
             // report panel
-            var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Center, new Vector2(40, -34), new Vector2(820, 360));
+            var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Center, new Vector2(40, -44), new Vector2(820, 344));
             Tween.Slide(panel.rectTransform, new Vector2(0, -40), .5f, .2f);
             var p = panel.transform;
             UIKit.Text(p, "FIELD REPORT  ·  " + stage.name, Anchor.TopLeft, new Vector2(40, -26), new Vector2(500, 24), 15, Theme.Green).Pivot(0, 1);
@@ -45,11 +45,12 @@ namespace Getbeol
             var best = G.Journal.Best(stage.id);
             Stat(p, "star", "최고 기록", best != null ? Theme.Clock(best.seconds) + "  ·  ★" + best.stars : "-", -162, Theme.Gold);
             Stat(p, "search", "위치 힌트", hints + " / " + FieldRun.MaxHints + " 사용", -212, Theme.Coral);
-            if (newBest)
+            if (newBest)   // tag sits right after the time it celebrates
             {
-                var chip = UIKit.Chip(p, "star", "새 기록!", Theme.Coral, Color.white, Anchor.TopLeft, new Vector2(340, -102), 30, 15).Pivot(0, 1);
+                var chip = UIKit.Chip(p, "star", "새 기록!", Theme.Coral, Color.white, Anchor.TopLeft, new Vector2(300, -110), 28, 14).Pivot(0, 1);
                 Tween.Pop(chip, .5f, 1.1f, .3f);
             }
+            UIKit.Img(p, "white", Anchor.TopRight, new Vector2(-290, -40), new Vector2(2, 210), Theme.Line).Pivot(1, 1);
             // badge
             var badge = UIKit.Img(p, "badge_" + stage.id, Anchor.TopRight, new Vector2(-70, -40), new Vector2(150, 150)).Pivot(1, 1);
             Tween.Pop(badge.transform, .6f, .8f, .2f);

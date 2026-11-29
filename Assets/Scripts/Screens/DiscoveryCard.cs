@@ -32,11 +32,12 @@ namespace Getbeol
             Tween.Pop(art.transform, .6f, .12f, .3f);
             if (first)
             {
-                for (int i = 0; i < 3; i++)
-                {
-                    var star = UIKit.Img(panel, "star_on", Anchor.Center, stagePt + new Vector2(-120 + i * 18, 134 - (i % 2) * 14), new Vector2(38 - i * 6, 38 - i * 6));
-                    Tween.Pop(star.transform, .45f, .5f + i * .1f, 0);
-                }
+                // a "NEW" sticker on the medallion's rim
+                var sticker = UIKit.Img(panel, "disc", Anchor.Center, stagePt + new Vector2(108, 110), new Vector2(76, 76), Theme.Coral);
+                UIKit.Img(sticker.transform, "ring", Anchor.Center, Vector2.zero, new Vector2(66, 66), Theme.Alpha(Color.white, .55f));
+                UIKit.Text(sticker.transform, "NEW", Anchor.Fill, default, default, 22, Color.white, true, TextAlignmentOptions.Center);
+                sticker.rectTransform.localRotation = Quaternion.Euler(0, 0, -12);
+                Tween.Pop(sticker.transform, .5f, .55f, 0);
                 Burst.Play(panel, stagePt, 22, Theme.Gold, 260);
             }
             // name plaque under the medallion
@@ -60,11 +61,16 @@ namespace Getbeol
             var ft = UIKit.Text(feature.transform, c.feature, Anchor.TopLeft, new Vector2(20, -44), new Vector2(430, 62), 20, Theme.Navy).Pivot(0, 1);
             ft.enableAutoSizing = true; ft.fontSizeMin = 15; ft.fontSizeMax = 20;
 
-            var desc = UIKit.Text(col, c.description, Anchor.TopLeft, new Vector2(4, -210), new Vector2(462, 92), 18, Theme.Ink).Pivot(0, 1);
-            desc.enableAutoSizing = true; desc.fontSizeMin = 14; desc.fontSizeMax = 18;
-            UIKit.Img(col, "i_habitat", Anchor.TopLeft, new Vector2(4, -312), new Vector2(22, 22), Theme.Green).Pivot(0, 1);
-            var hab = UIKit.Text(col, c.habitat, Anchor.TopLeft, new Vector2(34, -308), new Vector2(432, 52), 16, Theme.Muted).Pivot(0, 1);
-            hab.enableAutoSizing = true; hab.fontSizeMin = 13; hab.fontSizeMax = 16;
+            // description and habitat flow under the feature box with an even 16px rhythm
+            float y = -212;
+            var desc = UIKit.Text(col, c.description, Anchor.TopLeft, new Vector2(4, y), new Vector2(462, 80), 18, Theme.Ink).Pivot(0, 1);
+            float dh = Mathf.Min(80, desc.GetPreferredValues(c.description, 462, 0).y);
+            if (dh >= 80) { desc.enableAutoSizing = true; desc.fontSizeMin = 14; desc.fontSizeMax = 18; }
+            desc.rectTransform.sizeDelta = new Vector2(462, dh);
+            y -= dh + 16;
+            UIKit.Img(col, "i_habitat", Anchor.TopLeft, new Vector2(4, y + 1), new Vector2(20, 20), Theme.Green).Pivot(0, 1);
+            var hab = UIKit.Text(col, c.habitat, Anchor.TopLeft, new Vector2(32, y + 2), new Vector2(434, 44), 15, Theme.Muted).Pivot(0, 1);
+            hab.enableAutoSizing = true; hab.fontSizeMin = 12; hab.fontSizeMax = 15;
 
             // footer: collection progress + continue
             int count = G.Journal.found.Count;

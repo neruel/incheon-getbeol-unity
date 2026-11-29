@@ -66,6 +66,7 @@ with sync_playwright() as p:
     for i in [0, 2, 3, 4, 5]: qa(f"find:{i}", 400); qa("press:계속 탐험", 400)
     page.wait_for_timeout(2600); shot("06-result")
     qa("journal:0", 1500); shot("05-journal")
+    qa("collect:3", 200); qa("audit", 1500); print([l for l in logs if "GETBEOL_AUDIT" in l][-1:])
     qa("collect:3", 300); qa("journal:2", 1500); shot("05b-journal-complete")
     qa("field:1", 1500); qa("close", 400); qa("time:300", 900); shot("03c-timeout")
     qa("close", 300); qa("tide", 1200); shot("07-tide-low")

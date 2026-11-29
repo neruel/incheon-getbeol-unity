@@ -19,9 +19,10 @@ namespace Getbeol
 
             var logo = UIKit.Img(Safe, "Kit/logo", Anchor.Top, new Vector2(0, -18), new Vector2(640, 251), null, true);
             Tween.Pop(logo.transform, .7f, .1f, .7f);
-            var slogan = UIKit.Text(Safe, "인천의 자연에서 과학을 발견하다.", Anchor.Top, new Vector2(0, -276), new Vector2(700, 40), 25,
-                Theme.Ivory, false, TextAlignmentOptions.Center, Theme.BodyShadow);
-            Tween.Slide(slogan.rectTransform, new Vector2(0, -16), .6f, .35f);
+            var sloganBack = UIKit.Sliced(Safe, "bar", Anchor.Top, new Vector2(0, -272), new Vector2(430, 46), new Color(.1f, .2f, .25f, .55f), 46f / 24f);
+            UIKit.Text(sloganBack.transform, "인천의 자연에서 과학을 발견하다.", Anchor.Fill, default, default, 23,
+                Theme.Ivory, false, TextAlignmentOptions.Center);
+            Tween.Slide(sloganBack.rectTransform, new Vector2(0, -16), .6f, .35f);
 
             var start = UIKit.Pill(Safe, "탐험 시작", "compass", Skin.Gold, Anchor.Center, new Vector2(0, -78), new Vector2(340, 88),
                 () => G.Show(new MapScreen()), 36);

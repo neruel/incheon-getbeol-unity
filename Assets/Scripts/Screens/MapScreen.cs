@@ -25,8 +25,8 @@ namespace Getbeol
             UIKit.Img(Root, "fade_top", Anchor.Top, Vector2.zero, new Vector2(4000, 170), new Color(.08f, .2f, .26f, .5f));
 
             UIKit.Ribbon(Safe, "탐험 지도", "green", Anchor.TopLeft, new Vector2(10, -6), 340, 34).pivot = new Vector2(0, 1);
-            UIKit.Text(Safe, "교육용 일러스트 지도 · 실제 축척과 지형은 다를 수 있어요", Anchor.TopLeft, new Vector2(34, -92), new Vector2(520, 24), 14,
-                Theme.Alpha(Theme.Ivory, .92f), false, TextAlignmentOptions.Left, Theme.BodyShadow).rectTransform.pivot = new Vector2(0, 1);
+            UIKit.Chip(Safe, "info", "교육용 일러스트 지도 · 실제 축척과 지형은 다를 수 있어요", new Color(.1f, .2f, .25f, .78f), Theme.Ivory,
+                Anchor.TopLeft, new Vector2(30, -90), 30, 13).Pivot(0, 1);
 
             UIKit.Round(Safe, "home", Skin.Navy, Anchor.TopRight, new Vector2(-24, -20), 58, () => G.Show(new TitleScreen()), "처음으로").Pivot(1, 1);
             UIKit.Round(Safe, "gear", Skin.Navy, Anchor.TopRight, new Vector2(-104, -20), 58, () => Dialogs.Settings(), "설정").Pivot(1, 1);
@@ -74,8 +74,10 @@ namespace Getbeol
                     best != null && s < best.stars ? Color.white : new Color(.55f, .5f, .4f, .55f));
             if (best == null)
             {
-                var badge = UIKit.Chip(card.transform, null, "NEW", Theme.Coral, Color.white, Anchor.TopRight, new Vector2(-12, -12), 24, 13);
+                // corner tag sits on the card's edge so it never collides with long region names
+                var badge = UIKit.Chip(card.transform, null, "NEW", Theme.Coral, Color.white, Anchor.TopRight, new Vector2(10, 12), 24, 13);
                 badge.pivot = new Vector2(1, 1);
+                badge.localRotation = Quaternion.Euler(0, 0, -6);
             }
 
             var pin = UIKit.Img(holder, "mappin", Anchor.Center, new Vector2(0, 34), new Vector2(64, 80));
@@ -91,12 +93,16 @@ namespace Getbeol
         {
             var stage = G.Catalog.stages[i];
             var p = Dialogs.Frame(stage.name, i == 0 ? "ocean" : i == 1 ? "green" : "coral", new Vector2(900, 500));
-            var art = UIKit.Img(p, "Art/" + stage.id, Anchor.TopLeft, new Vector2(40, -66), new Vector2(380, 214));
+            // framed painting (card frame + inset image), badge pinned to its top-left corner
+            UIKit.Sliced(p, "card", Anchor.TopLeft, new Vector2(32, -58), new Vector2(396, 230), null, 1f).Pivot(0, 1);
+            var art = UIKit.Img(p, "Art/" + stage.id, Anchor.TopLeft, new Vector2(42, -68), new Vector2(376, 210)).Pivot(0, 1);
             art.preserveAspect = false;
-            UIKit.Img(art.transform, "badge_" + stage.id, Anchor.BottomLeft, new Vector2(-14, -18), new Vector2(84, 84));
-            UIKit.Text(p, "STAGE 0" + (i + 1) + "  ·  " + Theme.RegionTheme[i], Anchor.TopLeft, new Vector2(450, -66), new Vector2(410, 26), 17, Theme.RegionColor[i]);
-            UIKit.Text(p, stage.subtitle, Anchor.TopLeft, new Vector2(450, -96), new Vector2(410, 60), 24, Theme.Navy, true);
-            UIKit.Text(p, Lesson(i), Anchor.TopLeft, new Vector2(450, -156), new Vector2(410, 110), 17, Theme.Ink);
+            UIKit.Img(p, "badge_" + stage.id, Anchor.TopLeft, new Vector2(16, -44), new Vector2(76, 76)).Pivot(0, 1);
+            UIKit.Text(p, "STAGE 0" + (i + 1) + "  ·  " + Theme.RegionTheme[i], Anchor.TopLeft, new Vector2(452, -66), new Vector2(410, 26), 16, Theme.RegionColor[i]).Pivot(0, 1);
+            var sub = UIKit.Text(p, stage.subtitle, Anchor.TopLeft, new Vector2(452, -94), new Vector2(410, 64), 26, Theme.Navy, true).Pivot(0, 1);
+            float sh = Mathf.Min(64, sub.GetPreferredValues(stage.subtitle, 410, 0).y);
+            sub.rectTransform.sizeDelta = new Vector2(410, sh);
+            UIKit.Text(p, Lesson(i), Anchor.TopLeft, new Vector2(452, -94 - sh - 14), new Vector2(410, 100), 17, Theme.Ink).Pivot(0, 1);
 
             UIKit.Text(p, "찾아야 할 생물", Anchor.TopLeft, new Vector2(44, -300), new Vector2(300, 26), 17, Theme.Muted);
             for (int k = 0; k < stage.creatures.Length; k++)

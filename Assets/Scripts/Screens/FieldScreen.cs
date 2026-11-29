@@ -103,10 +103,10 @@ namespace Getbeol
                 slotChecks[i] = UIKit.Img(slot.transform, "disc", Anchor.TopRight, new Vector2(4, 4), new Vector2(22, 22), Theme.Green);
                 UIKit.Img(slotChecks[i].transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(14, 14), Color.white);
             }
-            hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-22, 20), 68, UseHint).Pivot(1, 0);
+            hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-22, 12), 72, UseHint).Pivot(1, 0);
             var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(6, 6), new Vector2(28, 28), Theme.Coral);
             hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 16, Color.white, true, TextAlignmentOptions.Center);
-            UIKit.Text(tray.transform, "위치 힌트", Anchor.BottomRight, new Vector2(-17, 2), new Vector2(80, 16), 12, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 0);
+            UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-16, -12), new Vector2(84, 18), 13, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 1);
             Tween.Slide(trayRoot, new Vector2(0, -160), .5f, .2f);
             RefreshHud();
         }

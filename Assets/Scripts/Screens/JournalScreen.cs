@@ -96,55 +96,88 @@ namespace Getbeol
                 if (animate) Tween.Pop(frame.transform, .35f, .05f * i, .85f);
             }
 
-            // right page: specimen
+            // right page: specimen — header (medal + identity), then a two-column fact table
             var entry = G.Species[coast.creatures[index].id];
             bool has = G.Journal.found.Contains(entry.id);
             var page = right.transform;
-            UIKit.Text(page, "SPECIMEN  " + (region * 6 + index + 1).ToString("00") + "  ·  " + entry.category, Anchor.TopLeft, new Vector2(36, -30), new Vector2(500, 24), 15, Theme.Green).Pivot(0, 1);
-            UIKit.Text(page, has ? entry.name : "아직 만나지 못한 생물", Anchor.TopLeft, new Vector2(34, -54), new Vector2(520, 52), has ? 40 : 30, Theme.Navy, true).Pivot(0, 1);
-            if (has) UIKit.Text(page, entry.sci, Anchor.TopLeft, new Vector2(36, -106), new Vector2(520, 26), 17, Theme.Muted).Pivot(0, 1).fontStyle = FontStyles.Italic;
-
-            var medal = UIKit.Node(page, "Medal", Anchor.TopLeft, new Vector2(36, -140), new Vector2(200, 200)).Pivot(0, 1);
+            var medal = UIKit.Node(page, "Medal", Anchor.TopLeft, new Vector2(34, -30), new Vector2(150, 150)).Pivot(0, 1);
             UIKit.Img(medal, "disc", Anchor.Fill, default, default, Theme.Hex("#FFFBF1"));
             UIKit.Img(medal, "ring", Anchor.Fill, default, default, has ? Theme.Gold : Theme.Line);
-            UIKit.Img(medal, "Creatures/" + entry.id, Anchor.Center, Vector2.zero, new Vector2(170, 160), has ? Color.white : Theme.Locked, true);
+            UIKit.Img(medal, "Creatures/" + entry.id, Anchor.Center, Vector2.zero, new Vector2(126, 118), has ? Color.white : Theme.Locked, true);
+            if (!has) UIKit.Img(medal, "i_lock", Anchor.Center, Vector2.zero, new Vector2(34, 34), Theme.Alpha(Theme.Ivory, .9f));
 
-            float y = -144;
+            UIKit.Text(page, "SPECIMEN  " + (region * 6 + index + 1).ToString("00") + "  ·  " + entry.category, Anchor.TopLeft, new Vector2(204, -38), new Vector2(350, 22), 14, Theme.Green).Pivot(0, 1);
+            var name = UIKit.Text(page, has ? entry.name : "아직 만나지 못한 생물", Anchor.TopLeft, new Vector2(202, -60), new Vector2(360, 50), has ? 40 : 28, Theme.Navy, true).Pivot(0, 1);
+            name.enableAutoSizing = true; name.fontSizeMin = 24; name.fontSizeMax = has ? 40 : 28; name.textWrappingMode = TextWrappingModes.NoWrap;
             if (has)
             {
-                y = Fact(page, "feature", "관찰 포인트", entry.feature, y, Theme.Coral);
+                UIKit.Text(page, entry.sci, Anchor.TopLeft, new Vector2(204, -110), new Vector2(350, 24), 16, Theme.Muted).Pivot(0, 1).fontStyle = FontStyles.Italic;
+                var chip = UIKit.Chip(page, "pin", Theme.RegionShort[region], Theme.RegionColor[region], Color.white, Anchor.TopLeft, new Vector2(204, -140), 28, 13).Pivot(0, 1);
+                if (!string.IsNullOrEmpty(entry.status))
+                    UIKit.Chip(page, "leaf", ShortStatus(entry.status), Theme.Coral, Color.white, Anchor.TopLeft, new Vector2(212 + chip.sizeDelta.x, -140), 28, 13).Pivot(0, 1);
+            }
+            else UIKit.Text(page, Theme.RegionShort[region] + " 갯벌을 탐험해 찾으면 기록이 채워져요.", Anchor.TopLeft, new Vector2(204, -112), new Vector2(350, 48), 15, Theme.Muted).Pivot(0, 1);
+
+            UIKit.Img(page, "white", Anchor.TopLeft, new Vector2(34, -198), new Vector2(520, 2), Theme.Line).Pivot(0, 1);
+            float y = -214;
+            if (has)
+            {
+                y = Fact(page, "feature", "관찰 포인트", entry.feature, y, Theme.Coral, true);
                 y = Fact(page, "habitat", "사는 곳", entry.habitat, y, Theme.Green);
                 y = Fact(page, "food", "먹이", entry.food, y, Theme.Ocean);
-                var about = UIKit.Text(page, entry.description, Anchor.TopLeft, new Vector2(38, Mathf.Min(y, -352)), new Vector2(512, 66), 16, Theme.Ink).Pivot(0, 1);
-                float statusY = Mathf.Min(y, -352) - 72;
-                about.enableAutoSizing = true; about.fontSizeMin = 13; about.fontSizeMax = 16;
-                if (!string.IsNullOrEmpty(entry.status))
-                    UIKit.Chip(page, "leaf", entry.status.Length > 38 ? entry.status.Substring(0, 38) + "…" : entry.status, Theme.Alpha(Theme.Coral, .16f), Theme.Hex("#9A4630"),
-                        Anchor.TopLeft, new Vector2(36, statusY), 30, 14).Pivot(0, 1);
+                Fact(page, "leaf", "생태 이야기", entry.description, y, Theme.Bark);
                 if (entry.sources != null && entry.sources.Length > 0)
-                    UIKit.Text(page, "출처  " + string.Join(" · ", entry.sources.Take(2)), Anchor.BottomLeft, new Vector2(38, 84), new Vector2(512, 22), 12, Theme.Muted).Pivot(0, 0)
+                    UIKit.Text(page, "출처  " + string.Join(" · ", entry.sources.Take(2)), Anchor.BottomLeft, new Vector2(36, 84), new Vector2(516, 20), 12, Theme.Muted).Pivot(0, 0)
                         .textWrappingMode = TextWrappingModes.NoWrap;
-                UIKit.Pill(page, "종 자료", "link", Skin.Ivory, Anchor.BottomLeft, new Vector2(34, 22), new Vector2(150, 52), () => Platform.OpenUrl(entry.url), 19).Pivot(0, 0);
-                UIKit.Pill(page, "카드 저장", "download", Skin.Green, Anchor.BottomLeft, new Vector2(196, 22), new Vector2(170, 52),
+                UIKit.Pill(page, "종 자료", "link", Skin.Ivory, Anchor.BottomLeft, new Vector2(30, 22), new Vector2(150, 52), () => Platform.OpenUrl(entry.url), 19).Pivot(0, 0);
+                UIKit.Pill(page, "카드 저장", "download", Skin.Green, Anchor.BottomLeft, new Vector2(192, 22), new Vector2(170, 52),
                     () => Souvenir.Export(Souvenir.Kind.Card, entry, region), 19).Pivot(0, 0);
                 if (total >= 18) UIKit.Pill(page, "완성 기념품", "medal", Skin.Gold, Anchor.BottomRight, new Vector2(-30, 22), new Vector2(180, 52), Dialogs.Rewards, 19).Pivot(1, 0);
             }
-            else
-            {
-                Fact(page, "search", "관찰 단서", entry.hint, y, Theme.Green);
-                UIKit.Text(page, Theme.RegionShort[region] + " 갯벌을 탐험해 이 생물을 찾으면\n그림과 생태 기록이 채워져요.", Anchor.TopLeft, new Vector2(258, -260), new Vector2(290, 80), 17, Theme.Muted).Pivot(0, 1);
-                UIKit.Img(page, "i_lock", Anchor.Center, new Vector2(0, -170), new Vector2(40, 40), Theme.Alpha(Theme.Muted, .4f));
-            }
+            else Fact(page, "search", "관찰 단서", entry.hint, y, Theme.Green, true);
         }
 
-        static float Fact(Transform page, string icon, string label, string text, float y, Color color)
+        /// <summary>One row of the fact table: icon + label in a fixed column, text beside it. Returns the next row's y.</summary>
+        static float Fact(Transform page, string icon, string label, string text, float y, Color color, bool highlight = false)
         {
-            UIKit.Img(page, "i_" + icon, Anchor.TopLeft, new Vector2(258, y), new Vector2(22, 22), color).Pivot(0, 1);
-            UIKit.Text(page, label, Anchor.TopLeft, new Vector2(288, y + 2), new Vector2(200, 24), 15, color).Pivot(0, 1);
-            var t = UIKit.Text(page, text, Anchor.TopLeft, new Vector2(258, y - 26), new Vector2(300, 46), 16, Theme.Ink).Pivot(0, 1);
-            float h = Mathf.Min(66, t.GetPreferredValues(text, 300, 0).y);
-            t.rectTransform.sizeDelta = new Vector2(300, h);
-            return y - 26 - h - 12;
+            var t = UIKit.Text(page, text, Anchor.TopLeft, new Vector2(156, y), new Vector2(396, 60), 16, Theme.Ink).Pivot(0, 1);
+            float h = Mathf.Clamp(t.GetPreferredValues(text, 396, 0).y, 24, 72);
+            if (h >= 72) { t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 16; }
+            t.rectTransform.sizeDelta = new Vector2(396, h);
+            if (highlight)
+            {
+                var band = UIKit.Sliced(page, "bar", Anchor.TopLeft, new Vector2(26, y + 8), new Vector2(536, h + 16), Theme.Alpha(color, .1f), 1.4f).Pivot(0, 1);
+                band.transform.SetSiblingIndex(t.transform.GetSiblingIndex());
+            }
+            UIKit.Img(page, "i_" + icon, Anchor.TopLeft, new Vector2(36, y - 1), new Vector2(20, 20), color).Pivot(0, 1);
+            UIKit.Text(page, label, Anchor.TopLeft, new Vector2(62, y + 1), new Vector2(96, 24), 15, color).Pivot(0, 1).textWrappingMode = TextWrappingModes.NoWrap;
+            LowestY = Mathf.Min(LowestY, y - h);
+            return y - h - 18;
+        }
+
+        /// <summary>Lowest text edge drawn on the specimen page (QA overflow check; buttons start at -480).</summary>
+        public static float LowestY;
+
+        /// <summary>QA: draws every entry and returns the ids whose fact table runs into the footer.</summary>
+        public static string AuditOverflow(RectTransform parent)
+        {
+            var host = UIKit.Node(parent, "Audit");
+            var bad = new System.Collections.Generic.List<string>();
+            for (int r = 0; r < 3; r++)
+                for (int i = 0; i < 6; i++)
+                {
+                    LowestY = 0; Draw(host, r, i, () => { }, false);
+                    if (LowestY < -476) bad.Add(G.Catalog.stages[r].creatures[i].id + "(" + Mathf.RoundToInt(LowestY) + ")");
+                }
+            UnityEngine.Object.Destroy(host.gameObject);
+            return string.Join(",", bad);
+        }
+
+        static string ShortStatus(string status)
+        {
+            int cut = status.IndexOfAny(new[] { '·', ',', '(' });
+            var s = cut > 0 ? status.Substring(0, cut).Trim() : status;
+            return s.Length > 14 ? s.Substring(0, 14) + "…" : s;
         }
 
         static int FirstFound(int region)

@@ -49,6 +49,7 @@ namespace Getbeol
                     case "collect":
                         foreach (var c in G.Catalog.stages.Take(arg <= 0 ? 3 : arg).SelectMany(s => s.creatures)) if (!G.Journal.found.Contains(c.id)) G.Journal.found.Add(c.id);
                         G.SaveJournal(); break;
+                    case "audit": Debug.Log("GETBEOL_AUDIT overflow=[" + JournalBook.AuditOverflow(G.Canvas) + "]"); break;
                     case "result": G.Show(new ResultScreen(arg, 3, 142, 1, true)); break;
                     case "tide": G.Show(new TideScreen()); break;
                     case "settings": Dialogs.Settings(); break;

@@ -42,7 +42,7 @@ namespace Getbeol
 
         public static void Settings(Action afterReset = null)
         {
-            var p = Frame("탐험 설정", "green", new Vector2(660, 470));
+            var p = Frame("탐험 설정", "green", new Vector2(660, 400));
             var j = G.Journal;
             Row(p, "music", "배경 음악", -92, j.music, v => { j.music = v; G.SaveJournal(); G.SyncMusic(); });
             Row(p, "sound", "효과음", -168, j.sound, v => { j.sound = v; G.SaveJournal(); G.Sound("tap"); });

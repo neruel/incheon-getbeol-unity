@@ -36,7 +36,7 @@ namespace Getbeol
             UIKit.Text(gauge.transform, "간조", Anchor.Bottom, new Vector2(0, 14), new Vector2(80, 20), 14, Theme.Ivory, false, TextAlignmentOptions.Center);
             UIKit.Sliced(gauge.transform, "bar", Anchor.Center, new Vector2(0, 0), new Vector2(22, 200), new Color(1, 1, 1, .16f), .92f);
             gaugeFill = UIKit.Sliced(gauge.transform, "bar", Anchor.Bottom, new Vector2(0, 50), new Vector2(22, 22), Theme.Sky, .92f).rectTransform;
-            gaugeText = UIKit.Text(gauge.transform, "", Anchor.Center, new Vector2(0, -118), new Vector2(84, 22), 14, Theme.Gold, true, TextAlignmentOptions.Center);
+            gaugeText = UIKit.Text(gauge.transform, "", Anchor.Bottom, new Vector2(0, -32), new Vector2(84, 22), 14, Theme.Gold, true, TextAlignmentOptions.Center);
 
             // bottom panel
             var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 12), new Vector2(980, 150)).Pivot(.5f, 0);
@@ -46,7 +46,7 @@ namespace Getbeol
             lowButton = UIKit.Pill(panel.transform, "썰물", "wave", Skin.Ivory, Anchor.Right, new Vector2(-280, 14), new Vector2(150, 62), () => { auto = false; goal = 0; Refresh(); }, 23).Pivot(1, .5f);
             highButton = UIKit.Pill(panel.transform, "밀물", "tide", Skin.Ocean, Anchor.Right, new Vector2(-122, 14), new Vector2(150, 62), () => { auto = false; goal = 1; Refresh(); }, 23).Pivot(1, .5f);
             autoButton = UIKit.Pill(panel.transform, "자동", "refresh", Skin.Ivory, Anchor.Right, new Vector2(-24, 14), new Vector2(92, 62), () => { auto = !auto; Refresh(); }, 18).Pivot(1, .5f);
-            UIKit.Text(panel.transform, "하루에 두 번씩, 약 12시간 25분 간격으로 반복돼요.", Anchor.BottomRight, new Vector2(-28, 12), new Vector2(380, 22), 13, Theme.Muted, false, TextAlignmentOptions.Right).Pivot(1, 0);
+            UIKit.Text(panel.transform, "하루에 두 번씩, 약 12시간 25분 간격으로 반복돼요.", Anchor.BottomRight, new Vector2(-34, 22), new Vector2(410, 20), 13, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 0);
             Refresh();
         }
 

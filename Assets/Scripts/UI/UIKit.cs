@@ -144,9 +144,12 @@ namespace Getbeol
             Img(bg.transform, "i_" + icon, Anchor.Center, new Vector2(0, d * .03f), new Vector2(d * .46f, d * .46f), skins[skin].text);
             if (caption != null)
             {
-                var t = Text(bg.transform, caption, Anchor.Bottom, new Vector2(0, -24), new Vector2(d + 40, 24), 15, Theme.Ivory, false,
-                    TextAlignmentOptions.Center, Theme.BodyShadow);
+                // caption on a small dark pill so it stays legible over bright sky or map
+                var tag = Sliced(bg.transform, "bar", Anchor.Bottom, new Vector2(0, -26), new Vector2(d, 22), new Color(.1f, .2f, .25f, .72f), 22f / 24f);
+                var t = Text(tag.transform, caption, Anchor.Fill, default, default, 13, Theme.Ivory, false, TextAlignmentOptions.Center);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
+                t.ForceMeshUpdate();
+                tag.rectTransform.sizeDelta = new Vector2(Mathf.Max(d * .8f, t.preferredWidth + 18), 22);
             }
             b.gameObject.AddComponent<ButtonFeel>();
             if (onClick != null) b.onClick.AddListener(() => onClick());
