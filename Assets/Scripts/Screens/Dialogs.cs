@@ -98,10 +98,11 @@ namespace Getbeol
             t.lineSpacing = 14;
         }
 
-        public static void Visit(int region)
+        public static void Visit(int region, Action back = null)
         {
             var stage = G.Catalog.stages[region]; var v = stage.place;
-            var p = Frame("현장 방문 안내", "green", new Vector2(880, 520));
+            var p = Frame("현장 방문 안내", "green", new Vector2(880, 520), true, back);
+            if (back != null) G.ModalEscape = () => { G.CloseModal(); back(); };
             UIKit.Img(p, "badge_" + Theme.RegionKey[region], Anchor.TopLeft, new Vector2(44, -64), new Vector2(110, 110));
             UIKit.Text(p, Theme.RegionShort[region] + "  ·  " + Theme.RegionTheme[region], Anchor.TopLeft, new Vector2(176, -70), new Vector2(640, 30), 18, Theme.Green);
             UIKit.Text(p, v.title, Anchor.TopLeft, new Vector2(176, -100), new Vector2(640, 52), 34, Theme.Navy, true);

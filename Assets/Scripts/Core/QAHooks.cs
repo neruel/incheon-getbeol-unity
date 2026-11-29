@@ -53,6 +53,7 @@ namespace Getbeol
                     case "variant": FieldScreen.ForceVariant = arg; break;   // -1 normal, 0 usual spots, 1 alternates
                     case "reveal": (G.Current as FieldScreen)?.QAReveal(); break;
                     case "compact": UIKit.Compact = arg == 1; G.Show(new TitleScreen()); break;
+                    case "note": ScienceNotes.Show(arg); break;
                     case "result": G.Show(new ResultScreen(arg, 3, 142, 1, true)); break;
                     case "tide": G.Show(new TideScreen()); break;
                     case "settings": Dialogs.Settings(); break;

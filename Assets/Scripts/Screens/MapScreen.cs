@@ -117,7 +117,8 @@ namespace Getbeol
             UIKit.Chip(p, "clock", "제한 시간 " + (stage.timeLimit / 60) + "분 · 시간이 지나도 계속 탐험", Theme.Alpha(Theme.Sky, .3f), Theme.Ink, Anchor.TopLeft, new Vector2(450, -344), 36, 16).pivot = new Vector2(0, 1);
 
             UIKit.Pill(p, "탐험 출발", "compass", Skin.Gold, Anchor.BottomRight, new Vector2(-40, 32), new Vector2(260, 72), () => G.Show(new FieldScreen(i)), 30).Pivot(1, 0);
-            UIKit.Pill(p, "현장 안내", "pin", Skin.Ivory, Anchor.BottomLeft, new Vector2(40, 34), new Vector2(200, 62), () => Dialogs.Visit(i), 21).Pivot(0, 0);
+            UIKit.Pill(p, "현장 안내", "pin", Skin.Ivory, Anchor.BottomLeft, new Vector2(40, 34), new Vector2(200, 62), () => Dialogs.Visit(i, () => Brief(i)), 21).Pivot(0, 0);
+            UIKit.Pill(p, "과학 노트", "leaf", Skin.Ivory, Anchor.BottomLeft, new Vector2(252, 34), new Vector2(200, 62), () => ScienceNotes.Show(i, () => Brief(i)), 21).Pivot(0, 0);
         }
 
         static string Lesson(int i)
