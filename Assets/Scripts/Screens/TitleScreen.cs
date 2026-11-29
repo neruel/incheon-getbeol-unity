@@ -34,7 +34,8 @@ namespace Getbeol
             int found = G.Journal.found.Count;
             if (found > 0)
             {
-                var chip = UIKit.Chip(Safe, "book", "도감 " + found + " / 18", new Color(.15f, .27f, .33f, .82f), Theme.Ivory, Anchor.TopRight, new Vector2(-22, -22), 40, 18);
+                var chip = UIKit.Chip(Safe, "medal", ExplorerRank.Name(G.Journal) + "   ·   도감 " + found + " / 18", new Color(.15f, .27f, .33f, .82f), Theme.Ivory,
+                    Anchor.TopRight, new Vector2(-22, -22), 40, 17);
                 chip.pivot = new Vector2(1, 1);
             }
 

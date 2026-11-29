@@ -21,20 +21,24 @@ namespace Getbeol
         Button hintButton;
         TextMeshProUGUI hintCount;
         Image[] slotRings, slotArts, slotChecks;
-        float hintUntil, time;
-        bool reveal, paused;
+        float hintUntil, time, lastProgress, helperUntil;
+        bool reveal, paused, celebrating;
+        int celebratingSlot = -1, misses;
+        RectTransform helper;
         int shownSecond = -1;
         // gestures
         bool tracking, dragging, multi;
         Vector2 press, last;
 
         Coast Stage => run.Stage;
+        int rankAtStart;
 
         public FieldScreen(int region) { this.region = region; }
 
         public override void Build()
         {
             run = new FieldRun(G.Catalog.stages[region], G.Journal);
+            rankAtStart = ExplorerRank.Index(G.Journal);
             scene = CoastScene.Create(Root, region);
             int n = Stage.creatures.Length;
             targets = new RectTransform[n]; arts = new Image[n];
@@ -138,6 +142,7 @@ namespace Getbeol
         {
             if (!run.UseHint()) return;
             G.Sound("hint");
+            lastProgress = run.Elapsed; HideHelper();
             hintUntil = run.Elapsed + 3.2f;
             var pos = CoastScene.FromPercent(Stage.creatures[run.Selected].x, Stage.creatures[run.Selected].y);
             if (scene.Zoom > 1.01f) scene.Focus(pos);
@@ -160,7 +165,8 @@ namespace Getbeol
             if (!paused && Application.isFocused && !run.Complete)
             {
                 if (run.Tick(dt)) OnTimeout();
-                Gestures();
+                if (!celebrating) { Gestures(); Keys(dt); }
+                Helper();
             }
             int second = Mathf.CeilToInt(run.Remaining);
             if (second != shownSecond || run.TimedOut)
@@ -196,7 +202,16 @@ namespace Getbeol
                 }
                 // burrowers duck into their holes briefly; never while a hint or reveal points at them
                 bool hidden = motion == "burrow" && !still && !reveal && !(i == run.Selected && run.Elapsed < hintUntil) && (time + i) % 8 > 6.9f;
-                art.gameObject.SetActive(!run.IsFound(i));
+                art.gameObject.SetActive(!run.IsFound(i) || i == celebratingSlot);
+                // up close, creatures give themselves away with a small twitch now and then
+                float s = 1;
+                if (!still && scene.Zoom >= 1.6f && !run.IsFound(i))
+                {
+                    float cycle = Mathf.Repeat(time * .9f + i * .37f, 3f);
+                    if (cycle < .35f) { float k = Mathf.Sin(cycle / .35f * Mathf.PI); s += k * .1f; angle += Mathf.Sin(cycle * 40) * 5 * k; }
+                }
+                if (i == celebratingSlot) s = 1.15f + Mathf.Sin(Time.unscaledTime * 12) * .05f;
+                art.localScale = new Vector3(s, s, 1);
                 arts[i].enabled = !hidden;
                 art.anchoredPosition = pos; art.localRotation = Quaternion.Euler(0, 0, angle);
                 if (reveal && !run.IsFound(i) && art.childCount < 2)
@@ -279,7 +294,75 @@ namespace Getbeol
                 float d = Vector2.Distance(p, targets[i].anchoredPosition);
                 if (d <= r && d < bestDist) { best = i; bestDist = d; }
             }
-            if (best >= 0) Discover(best);
+            if (best >= 0) Discover(best); else Miss(p);
+        }
+
+        /// <summary>A tap on bare mud: a ripple and a soft plip. After three misses the clue tray nudges.</summary>
+        void Miss(Vector2 worldPoint)
+        {
+            G.Sound("miss", .7f);
+            var ring = UIKit.Img(scene.Creatures, "ring", Anchor.Center, worldPoint, new Vector2(16, 16), new Color(1, 1, 1, .85f));
+            var r = ring.rectTransform; float scale = 1 / Mathf.Max(.01f, scene.WorldScale);
+            Tween.Run(r, .55f, k => { float d = Mathf.Lerp(16, 80, k) * scale * 1.2f; r.sizeDelta = new Vector2(d, d * .55f); ring.color = new Color(1, 1, 1, .85f * (1 - k)); },
+                Tween.OutCubic, 0, () => { if (r) Object.Destroy(r.gameObject); });
+            if (++misses < 3) return;
+            misses = 0;
+            var home = trayRoot.anchoredPosition;
+            Tween.Run(trayRoot, .4f, k => trayRoot.anchoredPosition = home + new Vector2(Mathf.Sin(k * Mathf.PI * 6) * 8 * (1 - k), 0), Tween.Linear, 0,
+                () => { if (trayRoot) trayRoot.anchoredPosition = home; });
+        }
+
+        void Keys(float dt)
+        {
+            var move = Vector2.zero;
+            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) move.x += 1;
+            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) move.x -= 1;
+            if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) move.y -= 1;
+            if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) move.y += 1;
+            if (move != Vector2.zero) scene.SetView(scene.Zoom, scene.Pan + move * 520 * dt);
+            if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus)) scene.ZoomAt(scene.Zoom * 1.4f, Vector2.zero);
+            if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus)) scene.ZoomAt(scene.Zoom / 1.4f, Vector2.zero);
+            if (Input.GetKeyDown(KeyCode.H)) UseHint();
+            if (Input.GetKeyDown(KeyCode.Alpha0) || Input.GetKeyDown(KeyCode.F)) scene.SetView(1, Vector2.zero);
+        }
+
+        // ------------------------------------------------------------------ guide crab
+        static string Tip(string motion)
+        {
+            switch (motion)
+            {
+                case "burrow": return "굴 근처를 가까이 확대해 봐! 잠깐 숨었다가 다시 나와.";
+                case "scuttle": return "옆으로 걷는 게를 찾아봐. 돌 틈과 갈대 근처도 살펴봐!";
+                case "jump": return "펄 위에서 폴짝 뛰는 친구가 보이니? 물가를 살펴봐!";
+                case "wave": return "커다란 집게발을 흔드는 친구를 찾아봐!";
+                case "bob": return "물가에서 먹이를 찾는 새를 찾아봐. 부리 모양이 단서야!";
+                case "sway": case "wriggle": return "살랑살랑 움직이는 걸 찾아봐. 확대하면 더 잘 보여!";
+                default: return "껍데기 무늬가 단서야! 확대해서 펄 위를 천천히 훑어봐.";
+            }
+        }
+
+        void Helper()
+        {
+            if (helper && run.Elapsed > helperUntil) HideHelper();
+            if (helper || run.Complete || run.Elapsed - lastProgress < 45) return;
+            lastProgress = run.Elapsed; helperUntil = run.Elapsed + 8;
+            string tip = Tip(G.Species[Stage.creatures[run.Selected].id].motion) + (run.HintsLeft > 0 ? "\n그래도 어려우면 돋보기 힌트를 눌러 봐." : "");
+            helper = UIKit.Node(Safe, "Guide", Anchor.BottomLeft, new Vector2(14, 146), new Vector2(520, 120)).Pivot(0, 0);
+            UIKit.Img(helper, "Art/mascot", Anchor.BottomLeft, Vector2.zero, new Vector2(140, 94), null, true).Pivot(0, 0);
+            var bubble = UIKit.Panel(helper, Panel.Card, Anchor.BottomLeft, new Vector2(128, 36), new Vector2(380, 80)).Pivot(0, 0);
+            var t = UIKit.Text(bubble.transform, tip, Anchor.Fill, default, default, 15, Theme.Navy, false, TextAlignmentOptions.Center);
+            t.rectTransform.offsetMin = new Vector2(16, 8); t.rectTransform.offsetMax = new Vector2(-16, -8);
+            t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
+            var b = bubble.gameObject.AddComponent<Button>(); b.onClick.AddListener(HideHelper);
+            Tween.Slide(helper, new Vector2(-460, 0), .5f);
+        }
+
+        void HideHelper()
+        {
+            if (!helper) return;
+            var h = helper; helper = null;
+            var start = h.anchoredPosition;
+            Tween.Run(h, .35f, k => h.anchoredPosition = start + new Vector2(-460 * k, 0), Tween.InOut, 0, () => { if (h) Object.Destroy(h.gameObject); });
         }
 
         void Discover(int i)
@@ -287,19 +370,35 @@ namespace Getbeol
             var c = G.Species[Stage.creatures[i].id];
             var result = run.Discover(i);
             if (result == Discovery.AlreadyFound) return;
-            G.Sound("found");
-            hintUntil = 0;
-            // pop where the creature was
-            var screenPos = RectTransformUtility.WorldToScreenPoint(null, targets[i].position);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(Safe, screenPos, null, out var local);
-            Burst.Play(Safe, local, 14, Theme.Gold, 120);
+            G.Sound("found"); G.Voice(c.id);
+            hintUntil = 0; misses = 0; lastProgress = run.Elapsed; HideHelper();
             RefreshHud();
+            // the camera glides to the creature, which bounces with a sparkle burst, then the card opens
+            celebrating = true; celebratingSlot = i;
+            var target = targets[i].anchoredPosition;
+            float z0 = scene.Zoom, z1 = Mathf.Max(scene.Zoom, 2f); var p0 = scene.Pan;
+            float baseScale = scene.WorldScale / scene.Zoom;
+            Tween.Run(scene, .55f, k =>
+            {
+                float z = Mathf.Lerp(z0, z1, k);
+                scene.SetView(z, Vector2.Lerp(p0, -target * baseScale * z1, k));
+            }, Tween.InOut, 0, () =>
+            {
+                var screenPos = RectTransformUtility.WorldToScreenPoint(null, targets[i].position);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(Safe, screenPos, null, out var local);
+                Burst.Play(Safe, local, 16, Theme.Gold, 140);
+                Tween.Run(scene, .35f, _ => { }, Tween.Linear, 0, () => { celebrating = false; celebratingSlot = -1; ShowCard(c, result); });
+            });
+        }
+
+        void ShowCard(Species c, Discovery result)
+        {
             DiscoveryCard.Show(c, region, result, () =>
             {
                 if (!run.Complete) return;
                 bool newBest = run.Finish();
                 G.Sound("clear");
-                G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest));
+                G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest, rankAtStart));
             });
         }
     }

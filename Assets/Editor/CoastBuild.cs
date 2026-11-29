@@ -130,7 +130,7 @@ public static class CoastBuild
     [MenuItem("Getbeol/3. Build Web")]
     public static void Web()
     {
-        if (!File.Exists(ScenePath)) Prepare();
+        Prepare();   // always: regenerates the static font atlases so every string in code and data has its glyphs
         var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Build/Web", BuildTarget.WebGL, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Web build failed: " + report.summary.result);
         Debug.Log("GETBEOL_WEB_OK " + report.summary.totalSize);

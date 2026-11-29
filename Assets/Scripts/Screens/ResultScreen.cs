@@ -6,13 +6,13 @@ namespace Getbeol
     /// <summary>SCREEN 06 — expedition complete: achievement first, then next steps and field etiquette.</summary>
     public sealed class ResultScreen : GameScreen
     {
-        readonly int region, stars, hints; readonly float seconds; readonly bool newBest;
+        readonly int region, stars, hints, rankBefore; readonly float seconds; readonly bool newBest;
         CoastScene scene;
         RectTransform mascot;
         float t;
 
-        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest)
-        { this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; }
+        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1)
+        { this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; this.rankBefore = rankBefore; }
 
         public override void Build()
         {
@@ -79,6 +79,13 @@ namespace Getbeol
                 Theme.Ivory, false, TextAlignmentOptions.Center, Theme.BodyShadow);
 
             mascot = UIKit.Img(Safe, "Art/mascot", Anchor.BottomLeft, new Vector2(10, 70), new Vector2(210, 142), null, true).rectTransform;
+            // explorer rank: always shown under the badge, celebrated when this expedition raised it
+            int rankNow = ExplorerRank.Index(G.Journal);
+            bool rankUp = rankBefore >= 0 && rankNow > rankBefore;
+            var rankChip = UIKit.Chip(p, "medal", rankUp ? "등급 상승!  " + ExplorerRank.Names[rankNow] : ExplorerRank.Names[rankNow], rankUp ? Theme.Gold : Theme.Alpha(Theme.Navy, .85f),
+                rankUp ? Theme.Hex("#4A2E0C") : Theme.Ivory, Anchor.TopRight, new Vector2(-145, -258), 30, 14);
+            rankChip.pivot = new Vector2(.5f, 1); rankChip.anchoredPosition = new Vector2(-145 + rankChip.sizeDelta.x * 0, -258);
+            if (rankUp) { Tween.Pop(rankChip, .6f, 1.4f, .2f); G.Sound("clear", .5f); }
             if (G.Journal.found.Count >= 18) Dialogs.Rewards();
         }
 

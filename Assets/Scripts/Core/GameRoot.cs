@@ -24,7 +24,9 @@ namespace Getbeol
         public RectTransform Canvas { get; private set; }
 
         RectTransform screenLayer, modalLayer, modal;
-        AudioSource music, sfx;
+        AudioSource music, ambience, sfx;
+        /// <summary>What Esc / Android back does while a modal is open (defaults to closing it).</summary>
+        public System.Action ModalEscape;
         bool audioUnlocked;
         Rect lastSafe;
         Vector2Int lastSize;
@@ -54,6 +56,8 @@ namespace Getbeol
 
             music = gameObject.AddComponent<AudioSource>(); music.loop = true; music.volume = .22f; music.playOnAwake = false;
             music.clip = Resources.Load<AudioClip>("Audio/bgm");
+            ambience = gameObject.AddComponent<AudioSource>(); ambience.loop = true; ambience.volume = .32f; ambience.playOnAwake = false;
+            ambience.clip = Resources.Load<AudioClip>("Audio/ambience");
             sfx = gameObject.AddComponent<AudioSource>(); sfx.volume = .34f; sfx.playOnAwake = false;
             UIKit.Click = () => Sound("tap", .55f);
             Show(new TitleScreen());
@@ -63,6 +67,7 @@ namespace Getbeol
         {
             if (!audioUnlocked && (Input.GetMouseButtonDown(0) || Input.touchCount > 0 || Input.anyKeyDown)) { audioUnlocked = true; SyncMusic(); }
             if (Screen.safeArea != lastSafe || Screen.width != lastSize.x || Screen.height != lastSize.y) ApplySafeArea();
+            if (Input.GetKeyDown(KeyCode.Escape) && modal) { var esc = ModalEscape; if (esc != null) esc(); else CloseModal(); }
             Current?.Tick(Time.unscaledDeltaTime);
         }
 
@@ -105,6 +110,7 @@ namespace Getbeol
             UIKit.Shade(modal, dim);
             var safe = UIKit.Node(modal, "Safe area"); Fit(safe);
             var g = modal.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; Tween.Fade(g, 1, .2f);
+            ModalEscape = null;
             Current?.ModalChanged(true);
             return safe;
         }
@@ -120,8 +126,12 @@ namespace Getbeol
 
         public void SyncMusic()
         {
-            if (Journal.music && audioUnlocked) { if (!music.isPlaying) music.Play(); }
-            else music.Stop();
+            if (Journal.music && audioUnlocked)
+            {
+                if (!music.isPlaying) music.Play();
+                if (!ambience.isPlaying) ambience.Play();
+            }
+            else { music.Stop(); ambience.Stop(); }
         }
 
         public void Sound(string name, float volume = 1)
@@ -130,6 +140,17 @@ namespace Getbeol
             if (!clips.TryGetValue(name, out var clip)) clips[name] = clip = Resources.Load<AudioClip>("Audio/" + name);
             if (clip) sfx.PlayOneShot(clip, volume);
         }
+
+        static readonly string[] Birds = { "jeoeosae", "geommeorigalmaegi", "noranburibaengno", "geommeorimultteosae" };
+        static readonly string[] Crabs = { "chilge", "bangge", "nongge", "huinbalnongge", "yeopnangge" };
+        /// <summary>Short creature cue played on discovery (bird call, crab clicks, shell bubbles, splash or rustle).</summary>
+        public void Voice(string id, float delay = .35f)
+        {
+            string clip = System.Array.IndexOf(Birds, id) >= 0 ? "voice_bird" : System.Array.IndexOf(Crabs, id) >= 0 ? "voice_crab"
+                : id == "malttukmangdungeo" ? "voice_splash" : id == "chilmyeoncho" || id == "huinippalchamgaetjireongi" ? "voice_rustle" : "voice_shell";
+            StartCoroutine(Later(delay, () => Sound(clip, .8f)));
+        }
+        static System.Collections.IEnumerator Later(float s, System.Action a) { yield return new WaitForSecondsRealtime(s); a(); }
 
         public int Collected(Coast coast) => coast.creatures.Count(c => Journal.found.Contains(c.id));
         public int RegionIndex(string stageId) => Array.FindIndex(Catalog.stages, s => s.id == stageId);

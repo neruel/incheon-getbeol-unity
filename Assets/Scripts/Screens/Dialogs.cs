@@ -27,14 +27,18 @@ namespace Getbeol
         {
             var p = Frame(title, "green", new Vector2(700, 330), false);
             UIKit.Text(p, body, Anchor.Top, new Vector2(0, -80), new Vector2(600, 140), 22, Theme.Ink, false, TextAlignmentOptions.Center);
-            UIKit.Pill(p, label, icon, Skin.Gold, Anchor.Bottom, new Vector2(0, 34), new Vector2(280, 68), () => { G.CloseModal(); action?.Invoke(); }, 26);
+            Action go = () => { G.CloseModal(); action?.Invoke(); };
+            UIKit.Pill(p, label, icon, Skin.Gold, Anchor.Bottom, new Vector2(0, 34), new Vector2(280, 68), go, 26);
+            G.ModalEscape = go;
         }
 
         public static void Choice(string title, string body, string first, Action a, string second, Action b, string ribbon = "ocean")
         {
             var p = Frame(title, ribbon, new Vector2(720, 340), false);
             UIKit.Text(p, body, Anchor.Top, new Vector2(0, -84), new Vector2(620, 130), 22, Theme.Ink, false, TextAlignmentOptions.Center);
-            UIKit.Pill(p, first, null, Skin.Ivory, Anchor.Bottom, new Vector2(-150, 34), new Vector2(270, 66), () => { G.CloseModal(); a?.Invoke(); }, 23);
+            Action firstAction = () => { G.CloseModal(); a?.Invoke(); };
+            UIKit.Pill(p, first, null, Skin.Ivory, Anchor.Bottom, new Vector2(-150, 34), new Vector2(270, 66), firstAction, 23);
+            G.ModalEscape = firstAction;
             UIKit.Pill(p, second, null, Skin.Gold, Anchor.Bottom, new Vector2(150, 34), new Vector2(270, 66), () => { G.CloseModal(); b?.Invoke(); }, 23);
         }
 

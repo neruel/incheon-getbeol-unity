@@ -81,6 +81,7 @@ namespace Getbeol
             UIKit.Bar(foot, Anchor.Left, new Vector2(124, -12), new Vector2(84, 10), count / 18f, Theme.Gold).transform.parent.GetComponent<RectTransform>().Pivot(0, .5f);
 
             Action close = () => { G.CloseModal(); onContinue?.Invoke(); };
+            G.ModalEscape = close;
             UIKit.Pill(foot, kind == Discovery.AlreadyFound ? "닫기" : "계속 탐험", kind == Discovery.AlreadyFound ? null : "compass", Skin.Gold, Anchor.Right,
                 Vector2.zero, new Vector2(230, 64), close, 26).Pivot(1, .5f);
 

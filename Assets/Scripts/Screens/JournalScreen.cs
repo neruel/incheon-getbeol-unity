@@ -39,12 +39,19 @@ namespace Getbeol
 
         static void Draw(RectTransform host, int region, int index, Action close, bool animate)
         {
+            if (!animate) G.Sound("page", .7f);
             UIKit.Clear(host);
             int total = G.Journal.found.Count;
 
             // header
             UIKit.Ribbon(host, "생태 도감", "green", Anchor.TopLeft, new Vector2(6, -2), 320, 34).Pivot(0, 1);
-            var prog = UIKit.Panel(host, Panel.Glass, Anchor.Top, new Vector2(110, -18), new Vector2(380, 56)).Pivot(.5f, 1);
+            var rank = UIKit.Panel(host, Panel.Glass, Anchor.Top, new Vector2(-190, -18), new Vector2(230, 56)).Pivot(.5f, 1);
+            UIKit.Img(rank.transform, "i_medal", Anchor.Left, new Vector2(22, 0), new Vector2(26, 26), Theme.Gold);
+            UIKit.Text(rank.transform, ExplorerRank.Name(G.Journal), Anchor.Left, new Vector2(54, 7), new Vector2(170, 26), 18, Theme.Ivory, true).Pivot(0, .5f);
+            int toNext = ExplorerRank.ToNext(G.Journal);
+            UIKit.Text(rank.transform, toNext > 0 ? "다음 등급까지 " + toNext + "점" : "최고 등급!", Anchor.Left, new Vector2(54, -13), new Vector2(170, 18), 12,
+                Theme.Alpha(Theme.Ivory, .7f)).Pivot(0, .5f);
+            var prog = UIKit.Panel(host, Panel.Glass, Anchor.Top, new Vector2(150, -18), new Vector2(380, 56)).Pivot(.5f, 1);
             UIKit.Text(prog.transform, "전체 수집", Anchor.Left, new Vector2(30, 0), new Vector2(100, 30), 16, Theme.Alpha(Theme.Ivory, .8f)).Pivot(0, .5f);
             UIKit.Bar(prog.transform, Anchor.Left, new Vector2(118, 0), new Vector2(150, 12), total / 18f, Theme.Gold, new Color(1, 1, 1, .16f)).transform.parent.GetComponent<RectTransform>().Pivot(0, .5f);
             UIKit.Text(prog.transform, total + " / 18", Anchor.Right, new Vector2(-26, 0), new Vector2(90, 34), 23, Theme.Gold, true, TextAlignmentOptions.Right).Pivot(1, .5f);

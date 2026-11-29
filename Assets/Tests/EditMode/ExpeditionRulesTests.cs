@@ -95,6 +95,20 @@ namespace Getbeol.Tests
         }
 
         [Test]
+        public void ExplorerRankGrowsWithCollectionAndStars()
+        {
+            var j = new Journal();
+            Assert.AreEqual(0, ExplorerRank.Index(j));
+            Assert.AreEqual(4, ExplorerRank.ToNext(j));
+            foreach (var c in catalog.creatures) j.found.Add(c.id);
+            foreach (var s in catalog.stages) j.Finish(s.id, 3, 100);
+            Assert.AreEqual(ExplorerRank.MaxScore, ExplorerRank.Score(j));
+            Assert.AreEqual(ExplorerRank.Names.Length - 1, ExplorerRank.Index(j));
+            Assert.AreEqual(0, ExplorerRank.ToNext(j));
+            Assert.AreEqual(1f, ExplorerRank.Progress(j));
+        }
+
+        [Test]
         public void JournalRoundTripsThroughJson()
         {
             var j = new Journal { music = false, still = true };

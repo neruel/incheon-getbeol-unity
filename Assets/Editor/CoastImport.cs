@@ -28,6 +28,19 @@ public sealed class CoastImport : AssetPostprocessor
         if (kit) t.spriteBorder = Border(name);
     }
 
+    void OnPreprocessAudio()
+    {
+        if (!assetPath.StartsWith("Assets/Resources/Audio/")) return;
+        var a = (AudioImporter)assetImporter;
+        bool loop = assetPath.EndsWith("bgm.wav") || assetPath.EndsWith("ambience.wav");
+        a.forceToMono = true;
+        var s = a.defaultSampleSettings;
+        s.loadType = loop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+        s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = loop ? .45f : .7f;
+        s.preloadAudioData = true;
+        a.defaultSampleSettings = s;
+    }
+
     // (left, bottom, right, top) in source pixels; kit sprites are drawn at 2x.
     static Vector4 Border(string name)
     {

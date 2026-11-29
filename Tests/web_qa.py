@@ -52,18 +52,20 @@ with sync_playwright() as p:
     qa("close", 900)
     shot("03-field")
     qa("hint", 500); shot("03b-field-hint")
+    page.mouse.click(420, 520); page.wait_for_timeout(120); shot("03d-miss")   # tap on bare mud -> ripple
+    qa("time:50", 1300); shot("03e-helper")   # 45 s without progress -> guide crab tip
     # real pointer click on the selected creature, computed from the game's own layout
-    qa("close", 300); qa("where:0", 400)
+    qa("close", 300); qa("where:4", 400)
     where = [l for l in logs if "GETBEOL_WHERE" in l][-1].split("GETBEOL_WHERE ")[1].split()
     x, y, sh = map(int, where[:3])
     page.mouse.click(x, h - y)   # canvas pixels == CSS pixels at DPR 1; Unity's y axis points up
-    page.wait_for_timeout(1600); shot("04-discovery")   # must show the discovery card
+    page.wait_for_timeout(2200); shot("04-discovery")   # must show the discovery card
     print("real click at", x, h - y)
     qa("press:계속 탐험", 700)
-    qa("find:1", 300); qa("press:계속 탐험", 400)
-    qa("field:0", 1200); qa("find:1", 1400); shot("04b-revisited")   # already in the journal
+    qa("find:1", 1400); qa("press:계속 탐험", 400)
+    qa("field:0", 1200); qa("find:1", 2000); shot("04b-revisited")   # already in the journal
     qa("press:계속 탐험", 400)
-    for i in [0, 2, 3, 4, 5]: qa(f"find:{i}", 400); qa("press:계속 탐험", 400)
+    for i in [0, 2, 3, 4, 5]: qa(f"find:{i}", 1400); qa("press:계속 탐험", 400)
     page.wait_for_timeout(2600); shot("06-result")
     qa("journal:0", 1500); shot("05-journal")
     qa("collect:3", 200); qa("audit", 1500); print([l for l in logs if "GETBEOL_AUDIT" in l][-1:])
