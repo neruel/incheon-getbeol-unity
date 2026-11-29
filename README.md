@@ -1,0 +1,120 @@
+# 인천 갯벌 탐험 2.0 — Incheon Getbeol Explorer
+
+> 인천의 자연에서 과학을 발견하다.
+
+인천의 세 갯벌(송도 · 강화 남단 · 영종·장봉)을 탐험하며 관찰 단서로 생물 18종을 찾아 도감을 채우는 **Unity 2.5D 생태 탐험 게임**입니다. 인천 갯벌의 생물다양성과 과학적 가치를 어린이와 시민이 직접 관찰하며 배울 수 있도록 만든 지역 과학문화 게임입니다. 원작 HTML 게임([neruel/incheon-getbeol](https://github.com/neruel/incheon-getbeol))의 규칙·생물 데이터·생물 그림을 이어받고, 화면·UI·연출은 Unity로 새로 만들었습니다.
+
+기획·개발 **@nerueldev** · 인천대학교 창의인재개발학과 · 2026 · 개인 제작 프로젝트 (학교·학과의 공식 제작물이 아닙니다)
+
+| 타이틀 | 탐험 지도 |
+|---|---|
+| ![](docs/screenshots/01-title.png) | ![](docs/screenshots/02-map.png) |
+| **갯벌 탐험 (HUD)** | **생물 발견** |
+| ![](docs/screenshots/03-field.png) | ![](docs/screenshots/04-discovery.png) |
+| **생태 도감** | **탐험 완료** |
+| ![](docs/screenshots/05-journal.png) | ![](docs/screenshots/06-result.png) |
+
+스크린샷은 모두 실제 Unity Web 빌드를 브라우저(1280×720)에서 실행해 캡처한 화면입니다(`Tests/web_qa.py`).
+
+## 게임 흐름
+
+탐험 지역 선택 → 탐험 브리핑 → 관찰 단서 읽기 → 갯벌 관찰(드래그·확대) → 생물 발견 → 과학 정보 → 도감 등록 → 탐험 완료(별점·배지) → 다음 지역
+
+- **3개 지역 × 6종 = 18종**, 지역별 5분 탐험. 시간이 끝나도 실패하지 않고 **자유 탐험**으로 이어집니다(원작 규칙 유지).
+- **별점**: 시간 내 + 위치 힌트 1회 이하 ★3, 힌트 2회 이상 ★2, 시간 초과 ★1. 지역별 최고 기록 저장.
+- **위치 힌트 3회**, 처음 발견과 **다시 만난 생물**을 구분(이미 도감에 있는 생물을 다시 등록하지 않음).
+- 생물마다 굴 숨기·옆걸음·뛰기·흔들림 등 **행동 단서**가 있습니다.
+
+## 스테이지
+
+| | 지역 | 주제 |
+|---|---|---|
+| 01 | 송도 | 도시와 자연의 공존 — 도시 스카이라인 앞 갯벌, 저어새·검은머리갈매기 |
+| 02 | 강화 남단 | 조석과 갯벌의 과학 — 넓은 펄과 갯골, 농게·말뚝망둥어·칠면초 |
+| 03 | 영종·장봉 | 섬과 철새의 생명길 — 섬 갯벌, 흰발농게·검은머리물떼새 |
+
+## 주요 기능
+
+- 레이어형 **2.5D 장면**: 원경 하늘 띠 / 흐르는 구름 / 철새 / 수면 반짝임이 있는 갯벌 / 생물 / 전경 갈대. 원경·전경만 제한된 패럴랙스로 움직이고, 생물은 갯벌 레이어와 같은 좌표에 있어 **보이는 위치와 클릭 판정이 일치**합니다.
+- 마우스 드래그·휠 확대, 터치 드래그·**핀치 줌**, 확대/축소/전체 보기 버튼
+- **생태 도감**(탐험 수첩): 지역 책갈피, 표본 액자, 관찰 포인트·사는 곳·먹이·보전 정보·출처, 종 자료 링크
+- **밀물과 썰물 실험**(교육용 개념 체험): 썰물/밀물/자동 재생, 수위 게이지
+- **현장 방문 안내**: 시설 안내·지도·물때 링크, 갯벌 안전·생물 보호 수칙
+- **디지털 굿즈**(PNG 저장): 생물 카드, 지역 탐험 배지, 18종 완성 시 휴대폰 배경화면·도감 완성 인증서
+- 설정: 배경 음악, 효과음, **움직임 줄이기**, 기록 초기화 / 게임 정보(출처·AI 활용·저작권)
+- 로컬 저장(PlayerPrefs, 웹에서는 브라우저 IndexedDB), 저장 데이터 버전 관리
+
+## 기술 스택
+
+- **Unity 6000.6.11f1** (Unity 6), C#, Built-in 2D 렌더링(감마), uGUI + TextMesh Pro
+- 패키지: `com.unity.ugui`, `com.unity.2d.sprite`, `com.unity.test-framework` (유료·무거운 패키지 없음)
+- 플랫폼: **Unity Web** 우선 (gzip + Decompression Fallback → 일반 정적 호스팅에서 동작)
+- UI 키트·로고·아이콘: SVG로 그린 뒤 렌더링한 PNG (`Tools/ui_kit/render_ui.py`)
+
+```
+Assets/
+  Scripts/Core      GameRoot(부팅·화면 전환·모달·오디오), QAHooks(개발자 전용 테스트 브리지)
+  Scripts/Data      카탈로그/저장 데이터 구조 (ExpeditionData)
+  Scripts/Gameplay  FieldRun — 탐험 규칙(타이머·힌트·별점·발견 판정), UI와 분리
+  Scripts/Screens   Title, Map(+브리핑), Field, DiscoveryCard, Journal, Result, Tide, Dialogs
+  Scripts/UI        Theme(팔레트·폰트), UIKit(패널·버튼·리본·칩 빌더), Tween
+  Scripts/Effects   CoastScene(2.5D 레이어), CoastalFlock, TideWater
+  Scripts/Platform  Platform(링크·다운로드), Souvenir(굿즈 렌더링)
+  Editor/           CoastBuild(폰트·씬·빌드 자동화), CoastImport(텍스처 규칙), SpotEditor(생물 배치 도구)
+  Resources/        Art, Scene(레이어), Creatures, Kit(UI), Audio, Data/catalog.json, Type(TMP 폰트)
+  Tests/EditMode    규칙·데이터·저장 테스트
+Tests/web_qa.py     실제 웹 빌드 브라우저 QA + 스크린샷
+```
+
+## 실행과 빌드
+
+에디터에서: Unity Hub로 폴더를 열고 `Assets/Scenes/Game.unity`를 재생합니다. 메뉴 **Getbeol** 에서 준비·빌드·생물 배치 도구를 쓸 수 있습니다.
+
+명령줄(배치 모드):
+
+```bash
+Unity -batchmode -nographics -quit -projectPath . -executeMethod CoastBuild.Prepare -logFile -
+```
+
+```bash
+Unity -batchmode -nographics -quit -projectPath . -executeMethod CoastBuild.Web -logFile -
+```
+
+```bash
+Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults Logs/editmode.xml
+```
+
+웹 빌드 확인(아무 정적 서버나 가능):
+
+```bash
+python -m http.server 8766 --directory Build/Web
+```
+
+```bash
+python Tests/web_qa.py http://127.0.0.1:8766/
+```
+
+## 검증 상태 (2026-11-30)
+
+| 항목 | 결과 |
+|---|---|
+| C# 컴파일 | 오류 0 |
+| EditMode 테스트 | 6 / 6 통과 (18종·3지역 데이터, 별점·시간 초과 규칙, 신규/재발견, 기록, 저장 직렬화, 트레이에 가려진 생물 없음) |
+| Unity Web 빌드 | 성공, 약 13 MB (data 7.2 MB + wasm 6.0 MB, gzip) |
+| 브라우저 실행(Edge, 로컬 HTTP) | 로딩·전 화면 이동·실제 포인터 클릭 발견·조석 버튼·굿즈 다운로드 확인, 콘솔 오류 0 |
+| 화면 비율 | 1280×720, 1600×720(휴대폰 가로), 1024×768(태블릿)에서 레이아웃 확인 |
+
+## 알려진 한계
+
+- 실제 휴대폰 기기(iOS Safari·Android Chrome)에서의 터치·성능은 아직 검증하지 않았습니다. 세로 화면에서는 가로 전환 안내를 보여 줍니다.
+- 웹 텍스처는 DXT(crunch) 압축이라 일부 모바일 GPU에서는 로딩 시 CPU 압축 해제가 일어날 수 있습니다.
+- 마스코트는 원작의 안내 게 그림을 재사용했습니다(디자인 가이드의 탐험가 캐릭터로 교체 가능한 구조).
+- 배경·지도·생물 그림은 생성형 AI로 만든 **교육용 재현 그림**이며 실제 지형·건물·출현 시기와 다를 수 있습니다. 조석 화면은 **개념 체험**이며 실제 물때 예측이 아닙니다.
+- 외부 링크는 브라우저 팝업 정책에 따라 한 번 더 눌러야 열릴 수 있습니다.
+
+## 출처 · AI 활용 · 라이선스
+
+- 생물·과학 자료와 검토 내역: [SCIENCE.md](SCIENCE.md) (MBRIS, 국립생태원, WoRMS, 인천시 자료 등)
+- 그림·소리·글꼴 출처: [ASSETS.md](ASSETS.md), 글꼴 라이선스: [Licenses](Licenses) (Jua, Pretendard — SIL OFL 1.1)
+- 생성형 AI 활용: 배경·지도·생물·마스코트 그림 생성(OpenAI 이미지 생성), 코드 작성 보조(생성형 AI 코딩 도구). 과학 내용은 공개 자료와 대조했습니다.
+- 게임 그림·코드의 재사용은 제작자에게 문의해 주세요. 과학 자료는 각 제공 기관의 이용 조건을 따릅니다.

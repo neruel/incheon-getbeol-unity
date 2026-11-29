@@ -1,9 +1,32 @@
-# 개발 기록
+# 개발 기록 (PROGRESS)
 
-## 환경과 기반
+## 현재 단계 — 2026-11-30
 
-원본 main과 원격 HEAD의 일치를 확인했다. 원본은 읽기 전용으로 참조했다. 세 지역과 18종의 ID, 분류, 관찰 단서, 배치 및 지역 안내를 구조화 데이터로 이전했다. 비공개 소스 저장소를 기본으로 준비한다.
+PHASE 0–5 완료, PHASE 6은 **소스 업로드까지 완료 / 공개 배포는 승인 대기**.
 
-## 아트
+## 이번 세션에서 한 일 (Claude Code)
 
-교육용 지역 풍경 세 장과 탐험 지도를 새로 제작했다. 생물 표본, 안내 게와 합성 음악은 원작에서 가져왔다. 여섯 화면의 한글 조판, 게임 입력, 저장, 보상 및 실제 웹 플레이가 다음 검증 대상이다.
+1. **프로젝트 기반 복구** — 이전 세션이 남긴 저장소에는 `Packages/`, `ProjectSettings/`가 비어 있고 커밋되지 않아 clone만으로는 열 수 없었다. 설치된 Unity 6000.6.11f1 기준으로 다시 만들고 최소 패키지(ugui, 2d.sprite, test-framework)로 정리, TMP Essential Resources 포함.
+2. **코드 재구성** — 절대좌표 단일 클래스(Explorer)를 화면별 클래스(Title/Map/Field/DiscoveryCard/Journal/Result/Tide/Dialogs), 탐험 규칙(FieldRun, UI 분리·테스트 가능), UI 키트(UIKit/Theme/Tween), 2.5D 장면(CoastScene)으로 분리. 앵커 기반 레이아웃 + CanvasScaler(Expand) + Safe Area.
+3. **새 UI 아트** — 디자인 가이드 기준 벡터 UI 키트 71종(패널·알약 버튼·리본·별·월계수·지역 배지·아이콘·스위치), 나무 간판 로고. `Tools/ui_kit/render_ui.py`로 재생성 가능.
+4. **2.5D** — 배경을 원경 띠/근경 갯벌로 분리(`Tools/ui_kit/split_layers.py`), 구름·철새·수면·갈대 연출, 제한 패럴랙스.
+5. **화면 6종 + 조석 실험·설정·정보·방문 안내·굿즈** 재디자인.
+6. **검증** — EditMode 테스트 6/6, 웹 빌드 13 MB(31 MB → 13 MB: 텍스처 해상도를 4의 배수로 맞춰 압축 적용, 폰트 아틀라스 축소), 브라우저 QA(`Tests/web_qa.py`) 콘솔 오류 0, 실제 클릭 발견, 새로고침 후 저장 복원, 3가지 화면 비율.
+
+## 실행 가능한 상태
+
+- Unity 6000.6.11f1로 열고 `Assets/Scenes/Game.unity` 재생 → 바로 플레이 가능.
+- `CoastBuild.Prepare` → `CoastBuild.Web` 순으로 배치 빌드 가능(README 참고).
+
+## 남은 문제 / 다음 작업
+
+- 공개 배포: 저장소가 비공개라 GitHub Pages(무료)는 공개 전환 또는 별도 공개 저장소가 필요 — 제작자 승인 후 진행.
+- 실제 모바일 기기 테스트(iOS Safari / Android Chrome) 미실시.
+- 마스코트: 원작 안내 게 재사용. 디자인 가이드의 탐험가 캐릭터 그림(투명 PNG)을 받으면 `Assets/Resources/Art/mascot.png` 교체로 반영 가능.
+- P1 후보: 상황별 마스코트 표정, 탐험가 등급, 효과음 다양화.
+
+## 재개 절차
+
+1. `git pull` 후 Unity 6000.6.11f1로 프로젝트 열기(Library는 자동 생성).
+2. 문제가 있으면 메뉴 Getbeol ▸ 2. Prepare project 실행.
+3. `python -m http.server 8766 --directory Build/Web` + `python Tests/web_qa.py http://127.0.0.1:8766/`로 회귀 확인.

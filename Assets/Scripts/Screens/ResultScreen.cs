@@ -1,0 +1,98 @@
+using TMPro;
+using UnityEngine;
+
+namespace Getbeol
+{
+    /// <summary>SCREEN 06 — expedition complete: achievement first, then next steps and field etiquette.</summary>
+    public sealed class ResultScreen : GameScreen
+    {
+        readonly int region, stars, hints; readonly float seconds; readonly bool newBest;
+        CoastScene scene;
+        RectTransform mascot;
+        float t;
+
+        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest)
+        { this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; }
+
+        public override void Build()
+        {
+            var stage = G.Catalog.stages[region];
+            scene = CoastScene.Create(Root, region);
+            UIKit.Img(Root, "white", Anchor.Fill, default, default, new Color(.06f, .14f, .18f, .42f));
+            UIKit.Img(Root, "vignette", Anchor.Fill, default, default, new Color(1, 1, 1, .7f));
+
+            // ribbon + laurels + stars
+            var head = UIKit.Node(Safe, "Head", Anchor.Top, new Vector2(0, -12), new Vector2(700, 200)).Pivot(.5f, 1);
+            var lL = UIKit.Img(head, "laurel", Anchor.Top, new Vector2(-282, -8), new Vector2(84, 138));
+            var lR = UIKit.Img(head, "laurel", Anchor.Top, new Vector2(282, -8), new Vector2(84, 138)); lR.rectTransform.localScale = new Vector3(-1, 1, 1);
+            var ribbon = UIKit.Ribbon(head, "탐험 완료!", "coral", Anchor.Top, new Vector2(0, -12), 540, 44);
+            Tween.Pop(ribbon, .55f, .05f, .5f); Tween.Pop(lL.transform, .5f, .2f, .3f); Tween.Pop(lR.transform, .5f, .2f, .3f);
+            lR.rectTransform.localScale = new Vector3(-1, 1, 1);
+            for (int i = 0; i < 3; i++)
+            {
+                bool on = i < stars; float size = i == 1 ? 92 : 76;
+                var s = UIKit.Img(head, on ? "star_on" : "star_off", Anchor.Top, new Vector2((i - 1) * 96, i == 1 ? -112 : -122), new Vector2(size, size));
+                Tween.Pop(s.transform, .5f, .45f + i * .18f, 0);
+            }
+
+            // report panel
+            var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Center, new Vector2(40, -34), new Vector2(820, 360));
+            Tween.Slide(panel.rectTransform, new Vector2(0, -40), .5f, .2f);
+            var p = panel.transform;
+            UIKit.Text(p, "FIELD REPORT  ·  " + stage.name, Anchor.TopLeft, new Vector2(40, -26), new Vector2(500, 24), 15, Theme.Green).Pivot(0, 1);
+            Stat(p, "check", "발견한 생물", "6 / 6", -62, Theme.Green);
+            Stat(p, "clock", "탐험 시간", Theme.Clock(seconds), -112, Theme.Ocean);
+            var best = G.Journal.Best(stage.id);
+            Stat(p, "star", "최고 기록", best != null ? Theme.Clock(best.seconds) + "  ·  ★" + best.stars : "-", -162, Theme.Gold);
+            Stat(p, "search", "위치 힌트", hints + " / " + FieldRun.MaxHints + " 사용", -212, Theme.Coral);
+            if (newBest)
+            {
+                var chip = UIKit.Chip(p, "star", "새 기록!", Theme.Coral, Color.white, Anchor.TopLeft, new Vector2(340, -102), 30, 15).Pivot(0, 1);
+                Tween.Pop(chip, .5f, 1.1f, .3f);
+            }
+            // badge
+            var badge = UIKit.Img(p, "badge_" + stage.id, Anchor.TopRight, new Vector2(-70, -40), new Vector2(150, 150)).Pivot(1, 1);
+            Tween.Pop(badge.transform, .6f, .8f, .2f);
+            badge.gameObject.AddComponent<Breathe>().amount = .02f;
+            UIKit.Text(p, Theme.RegionShort[region] + " 탐험 배지", Anchor.TopRight, new Vector2(-40, -196), new Vector2(210, 30), 19, Theme.Navy, true, TextAlignmentOptions.Center).Pivot(1, 1);
+            UIKit.Text(p, Theme.RegionTheme[region], Anchor.TopRight, new Vector2(-40, -222), new Vector2(210, 24), 14, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 1);
+            // creature strip
+            for (int i = 0; i < stage.creatures.Length; i++)
+            {
+                var slot = UIKit.Img(p, "slot", Anchor.BottomLeft, new Vector2(38 + i * 62, 26), new Vector2(56, 56)).Pivot(0, 0);
+                UIKit.Img(slot.transform, "Creatures/" + stage.creatures[i].id, Anchor.Center, new Vector2(0, 2), new Vector2(40, 40), null, true);
+                Tween.Pop(slot.transform, .35f, .9f + i * .07f, .4f);
+            }
+
+            // actions
+            var row = UIKit.Node(Safe, "Actions", Anchor.Bottom, new Vector2(40, 52), new Vector2(820, 70)).Pivot(.5f, 0);
+            UIKit.Pill(row, "다음 탐험", "map", Skin.Gold, Anchor.Left, new Vector2(0, 0), new Vector2(220, 70), () => G.Show(new MapScreen()), 28).Pivot(0, .5f)
+                .gameObject.AddComponent<Breathe>();
+            UIKit.Pill(row, "다시 탐험", "refresh", Skin.Ivory, Anchor.Left, new Vector2(234, 0), new Vector2(178, 62), () => G.Show(new FieldScreen(region)), 21).Pivot(0, .5f);
+            UIKit.Pill(row, "생태 도감", "book", Skin.Ivory, Anchor.Left, new Vector2(424, 0), new Vector2(178, 62),
+                () => G.Show(new JournalScreen(region, () => G.Show(new ResultScreen(region, stars, seconds, hints, false)))), 21).Pivot(0, .5f);
+            UIKit.Round(row, "download", Skin.Green, Anchor.Left, new Vector2(648, 6), 58, () => Souvenir.Export(Souvenir.Kind.Badge, null, region), "배지 저장");
+            UIKit.Round(row, "pin", Skin.Ocean, Anchor.Left, new Vector2(730, 6), 58, () => Dialogs.Visit(region), "현장 안내");
+
+            UIKit.Text(Safe, "실제 갯벌에서는 물때를 먼저 확인하고, 생물은 잡지 말고 눈으로만 관찰해요.", Anchor.Bottom, new Vector2(40, 12), new Vector2(900, 26), 15,
+                Theme.Ivory, false, TextAlignmentOptions.Center, Theme.BodyShadow);
+
+            mascot = UIKit.Img(Safe, "Art/mascot", Anchor.BottomLeft, new Vector2(10, 70), new Vector2(210, 142), null, true).rectTransform;
+            if (G.Journal.found.Count >= 18) Dialogs.Rewards();
+        }
+
+        void Stat(Transform p, string icon, string label, string value, float y, Color color)
+        {
+            UIKit.Img(p, "i_" + icon, Anchor.TopLeft, new Vector2(42, y - 6), new Vector2(24, 24), color).Pivot(0, 1);
+            UIKit.Text(p, label, Anchor.TopLeft, new Vector2(78, y), new Vector2(130, 36), 18, Theme.Muted).Pivot(0, 1);
+            UIKit.Text(p, value, Anchor.TopLeft, new Vector2(196, y - 2), new Vector2(200, 36), 24, Theme.Navy, true).Pivot(0, 1);
+        }
+
+        public override void Tick(float dt)
+        {
+            t += dt;
+            scene.Drift(dt, G.Journal.still, .6f);
+            if (!G.Journal.still) mascot.anchoredPosition = new Vector2(10, 70 + Mathf.Abs(Mathf.Sin(t * 3f)) * 12);
+        }
+    }
+}

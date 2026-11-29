@@ -26,8 +26,9 @@
 ## 현장 안내
 
 - 송도 스테이지는 남동유수지 인근 저어새 생태학습관을 안내합니다. [학습관 오시는 길](https://bfs-ecocenter.kr/sub/sub_0105.php)
-- 강화 스테이지는 강화갯벌센터를 안내합니다. 운영·개방 여부는 방문 전 확인이 필요합니다. [인천투어 강화 갯벌](https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121514433901184)
+- 강화 스테이지의 방문 지점은 동막해변입니다. 운영·개방 여부는 방문 전 확인이 필요합니다. [강화군 동막해변](https://www.ganghwa.go.kr/open_content/tour/tour/tourInfoDetail.do?tour_seq=111&tourdiv=recommend)
 - 영종·장봉 스테이지는 한들해변을 안내합니다. 출항일과 현장 개방은 별도 확인이 필요합니다. [인천 섬포털 한들해변](https://isum.incheon.go.kr/spot/view.do?key=2407020020&spotSn=2407300065)
 - 조석 화면은 바닷물이 들어오고 빠지는 과정을 단순화한 단면 모형입니다. 현재 물때는 방문 링크에서 확인합니다. [국립해양조사원 스마트 조석예보](https://www.khoa.go.kr/swtc/), [해양수산부 조석표 안내](https://www.mof.go.kr/doc/ko/selectDoc.do?bbsSeq=10&docSeq=63819&menuSeq=971)
 
 생물 표본과 비교한 게임 일러스트의 관찰 특징은 `ASSETS.md`에 기록했습니다. 빛깔과 자세는 탐험 화면을 위해 조정했습니다. 최종 과학 감수에는 반복 관측·분포와 검증되지 않은 개별 설명, 보호 현황의 재검토가 필요합니다.
+

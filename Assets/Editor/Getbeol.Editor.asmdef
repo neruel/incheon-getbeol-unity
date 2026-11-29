@@ -1,0 +1,9 @@
+{
+    "name": "Getbeol.Editor",
+    "rootNamespace": "",
+    "references": ["Getbeol", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

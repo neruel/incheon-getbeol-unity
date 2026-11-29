@@ -1,0 +1,127 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Getbeol
+{
+    /// <summary>Modal panels shared by several screens: messages, choices, settings, credits and field visits.</summary>
+    public static class Dialogs
+    {
+        static GameRoot G => GameRoot.I;
+
+        /// <summary>Paper panel with a ribbon title and an optional close button. Returns the panel.</summary>
+        public static RectTransform Frame(string title, string ribbon, Vector2 size, bool close = true, Action onClose = null)
+        {
+            var layer = G.OpenModal();
+            var panel = UIKit.Panel(layer, Panel.Paper, Anchor.Center, new Vector2(0, -14), size).rectTransform;
+            if (!string.IsNullOrEmpty(title))
+                UIKit.Ribbon(panel, title, ribbon, Anchor.Top, new Vector2(0, 46), Mathf.Min(size.x * .72f, 520), 32);
+            if (close)
+                UIKit.Round(panel, "close", Skin.Navy, Anchor.TopRight, new Vector2(16, 16), 52, () => { G.CloseModal(); onClose?.Invoke(); });
+            Tween.Pop(panel, .38f, 0, .85f);
+            return panel;
+        }
+
+        public static void Message(string title, string body, string label, Action action, string icon = "compass")
+        {
+            var p = Frame(title, "green", new Vector2(700, 330), false);
+            UIKit.Text(p, body, Anchor.Top, new Vector2(0, -80), new Vector2(600, 140), 22, Theme.Ink, false, TextAlignmentOptions.Center);
+            UIKit.Pill(p, label, icon, Skin.Gold, Anchor.Bottom, new Vector2(0, 34), new Vector2(280, 68), () => { G.CloseModal(); action?.Invoke(); }, 26);
+        }
+
+        public static void Choice(string title, string body, string first, Action a, string second, Action b, string ribbon = "ocean")
+        {
+            var p = Frame(title, ribbon, new Vector2(720, 340), false);
+            UIKit.Text(p, body, Anchor.Top, new Vector2(0, -84), new Vector2(620, 130), 22, Theme.Ink, false, TextAlignmentOptions.Center);
+            UIKit.Pill(p, first, null, Skin.Ivory, Anchor.Bottom, new Vector2(-150, 34), new Vector2(270, 66), () => { G.CloseModal(); a?.Invoke(); }, 23);
+            UIKit.Pill(p, second, null, Skin.Gold, Anchor.Bottom, new Vector2(150, 34), new Vector2(270, 66), () => { G.CloseModal(); b?.Invoke(); }, 23);
+        }
+
+        public static void Confirm(string title, string body, Action yes) => Choice(title, body, "취소", null, "확인", yes, "coral");
+
+        public static void Settings(Action afterReset = null)
+        {
+            var p = Frame("탐험 설정", "green", new Vector2(660, 470));
+            var j = G.Journal;
+            Row(p, "music", "배경 음악", -92, j.music, v => { j.music = v; G.SaveJournal(); G.SyncMusic(); });
+            Row(p, "sound", "효과음", -168, j.sound, v => { j.sound = v; G.SaveJournal(); G.Sound("tap"); });
+            Row(p, "motion", "움직임 줄이기", -244, j.still, v => { j.still = v; G.SaveJournal(); });
+            UIKit.Pill(p, "기록 초기화", "refresh", Skin.Coral, Anchor.Bottom, new Vector2(-146, 34), new Vector2(240, 62), () =>
+                Confirm("탐험 기록을 지울까요?", "도감, 별점과 최고 기록이 모두 지워집니다.\n소리와 움직임 설정은 그대로 유지돼요.", () =>
+                {
+                    G.Journal = new Journal { music = j.music, sound = j.sound, still = j.still };
+                    G.SaveJournal();
+                    (afterReset ?? (() => G.Show(new TitleScreen())))();
+                }), 21);
+            UIKit.Pill(p, "게임 정보", "info", Skin.Ivory, Anchor.Bottom, new Vector2(146, 34), new Vector2(240, 62), About, 21);
+        }
+
+        static void Row(RectTransform p, string icon, string label, float y, bool on, Action<bool> change)
+        {
+            UIKit.Img(p, "i_" + icon, Anchor.TopLeft, new Vector2(58, y), new Vector2(34, 34), Theme.Green).rectTransform.pivot = new Vector2(0, .5f);
+            UIKit.Text(p, label, Anchor.TopLeft, new Vector2(108, y), new Vector2(320, 50), 25, Theme.Ink).rectTransform.pivot = new Vector2(0, .5f);
+            var sw = UIKit.Img(p, on ? "switch_on" : "switch_off", Anchor.TopRight, new Vector2(-58, y), new Vector2(104, 56));
+            sw.rectTransform.pivot = new Vector2(1, .5f); sw.raycastTarget = true;
+            var state = new[] { on };
+            var b = sw.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
+            sw.gameObject.AddComponent<ButtonFeel>();
+            var stateText = UIKit.Text(sw.transform, on ? "켜짐" : "꺼짐", Anchor.Left, new Vector2(-70, 0), new Vector2(60, 40), 17, Theme.Muted, false, TextAlignmentOptions.Right);
+            stateText.rectTransform.pivot = new Vector2(1, .5f);
+            b.onClick.AddListener(() =>
+            {
+                state[0] = !state[0];
+                sw.sprite = UIKit.Sprite(state[0] ? "switch_on" : "switch_off");
+                stateText.text = state[0] ? "켜짐" : "꺼짐";
+                change(state[0]);
+            });
+        }
+
+        public static void About()
+        {
+            var p = Frame("게임 정보", "ocean", new Vector2(900, 560));
+            UIKit.Img(p, "Kit/logo", Anchor.Top, new Vector2(0, -60), new Vector2(330, 129), null, true);
+            UIKit.Text(p, "인천의 자연에서 과학을 발견하다.", Anchor.Top, new Vector2(0, -196), new Vector2(700, 36), 22, Theme.Green, false, TextAlignmentOptions.Center);
+            string body =
+                "<b>기획·개발</b>  @nerueldev  ·  인천대학교 창의인재개발학과  ·  2026년 개인 제작 프로젝트\n" +
+                "<size=16><color=#6E6A5E>인천대학교 또는 학과의 공식 제작물이 아닌 개인 프로젝트입니다.  ·  버전 2.0.0 (Unity)</color></size>\n\n" +
+                "<b>제작 목적</b>  인천 갯벌의 생물다양성과 과학적 가치를 어린이와 시민이 관찰하며 배우는 지역 과학문화 게임\n" +
+                "<b>과학 자료</b>  해양생명자원통합정보시스템(MBRIS), 국립생태원, WoRMS, 인천 지역 연구 보고서 — 생물별 출처는 도감에 표기\n" +
+                "<b>그림</b>  배경·지도·생물·마스코트는 생성형 AI(OpenAI 이미지 생성)로 만든 교육용 재현 그림이며, 실제 지형·건물·출현 시기와 다를 수 있습니다. UI·로고·아이콘은 이 게임용 벡터 작업\n" +
+                "<b>소리</b>  합성 배경음과 효과음  ·  <b>글꼴</b>  Jua, Pretendard (SIL Open Font License 1.1)\n" +
+                "<b>AI 활용</b>  그림 생성과 코드 작성에 생성형 AI 도구를 활용했고, 과학 내용은 공개 자료와 대조했습니다.";
+            var t = UIKit.Text(p, body, Anchor.Top, new Vector2(0, -240), new Vector2(800, 280), 17, Theme.Ink);
+            t.lineSpacing = 14;
+        }
+
+        public static void Visit(int region)
+        {
+            var stage = G.Catalog.stages[region]; var v = stage.place;
+            var p = Frame("현장 방문 안내", "green", new Vector2(880, 520));
+            UIKit.Img(p, "badge_" + Theme.RegionKey[region], Anchor.TopLeft, new Vector2(44, -64), new Vector2(110, 110));
+            UIKit.Text(p, Theme.RegionShort[region] + "  ·  " + Theme.RegionTheme[region], Anchor.TopLeft, new Vector2(176, -70), new Vector2(640, 30), 18, Theme.Green);
+            UIKit.Text(p, v.title, Anchor.TopLeft, new Vector2(176, -100), new Vector2(640, 52), 34, Theme.Navy, true);
+            UIKit.Chip(p, "pin", v.address, Theme.Alpha(Theme.Mud, .25f), Theme.Ink, Anchor.TopLeft, new Vector2(176, -160), 34, 16);
+            UIKit.Text(p, v.tip + "\n" + v.observation, Anchor.TopLeft, new Vector2(48, -204), new Vector2(780, 120), 20, Theme.Ink);
+            var safe = UIKit.Panel(p, Panel.Card, Anchor.Bottom, new Vector2(0, 112), new Vector2(784, 74), Theme.Hex("#EAF4EE"));
+            UIKit.Img(safe.transform, "i_leaf", Anchor.Left, new Vector2(34, 0), new Vector2(30, 30), Theme.Green);
+            UIKit.Text(safe.transform, "물때를 꼭 확인하고 보호구역 안내를 따르세요. 생물은 잡거나 옮기지 말고 눈으로만 관찰하고, 새가 놀라지 않게 거리를 두어요.",
+                Anchor.Left, new Vector2(66, 0), new Vector2(690, 64), 16, Theme.Ink).rectTransform.pivot = new Vector2(0, .5f);
+            UIKit.Pill(p, "시설 안내", "link", Skin.Green, Anchor.Bottom, new Vector2(-250, 30), new Vector2(220, 60), () => Platform.OpenUrl(v.visitUrl), 21);
+            UIKit.Pill(p, "지도 보기", "map", Skin.Ocean, Anchor.Bottom, new Vector2(0, 30), new Vector2(220, 60),
+                () => Platform.OpenUrl("https://map.naver.com/p/search/" + Uri.EscapeDataString(v.mapQuery)), 21);
+            UIKit.Pill(p, "물때 확인", "tide", Skin.Ivory, Anchor.Bottom, new Vector2(250, 30), new Vector2(220, 60), () => Platform.OpenUrl("https://www.khoa.go.kr/swtc/"), 21);
+        }
+
+        public static void Rewards()
+        {
+            var p = Frame("18종 도감 완성!", "coral", new Vector2(720, 400));
+            UIKit.Img(p, "laurel", Anchor.Top, new Vector2(-120, -80), new Vector2(80, 130));
+            var r = UIKit.Img(p, "laurel", Anchor.Top, new Vector2(120, -80), new Vector2(80, 130)); r.rectTransform.localScale = new Vector3(-1, 1, 1);
+            UIKit.Img(p, "star_on", Anchor.Top, new Vector2(0, -70), new Vector2(130, 130));
+            UIKit.Text(p, "인천의 세 갯벌 생물을 모두 기록했어요.\n완성 기념품을 이미지로 저장할 수 있어요.", Anchor.Top, new Vector2(0, -214), new Vector2(620, 80), 21, Theme.Ink, false, TextAlignmentOptions.Center);
+            UIKit.Pill(p, "휴대폰 배경화면", "download", Skin.Green, Anchor.Bottom, new Vector2(-150, 34), new Vector2(270, 64), () => Souvenir.Export(Souvenir.Kind.Wallpaper, null, 0), 21);
+            UIKit.Pill(p, "도감 완성 인증서", "medal", Skin.Gold, Anchor.Bottom, new Vector2(150, 34), new Vector2(270, 64), () => Souvenir.Export(Souvenir.Kind.Certificate, null, 0), 21);
+        }
+    }
+}

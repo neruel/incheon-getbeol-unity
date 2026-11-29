@@ -380,14 +380,14 @@
         {
           "id": "minchaengi",
           "x": 70,
-          "y": 83,
+          "y": 72,
           "size": 4.3,
           "alpha": 0.83
         },
         {
           "id": "dongjuk",
-          "x": 26,
-          "y": 77,
+          "x": 23,
+          "y": 75,
           "size": 4.1,
           "rotate": 18,
           "alpha": 0.85
@@ -441,8 +441,8 @@
         },
         {
           "id": "gamurakjogae",
-          "x": 26,
-          "y": 85,
+          "x": 22,
+          "y": 78,
           "size": 4,
           "alpha": 0.84
         },
@@ -495,7 +495,7 @@
         {
           "id": "bajirak",
           "x": 30,
-          "y": 76,
+          "y": 72,
           "size": 4.3,
           "rotate": -15,
           "alpha": 0.88
@@ -510,8 +510,8 @@
         },
         {
           "id": "hwanghaebidangodung",
-          "x": 71,
-          "y": 84,
+          "x": 77,
+          "y": 75,
           "size": 3.8,
           "alpha": 0.82
         },
