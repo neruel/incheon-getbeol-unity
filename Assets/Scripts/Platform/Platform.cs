@@ -10,8 +10,19 @@ namespace Getbeol
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void SaveFieldPrint(byte[] data, int length, string filename);
         [DllImport("__Internal")] static extern void OpenFieldLink(string url);
+        [DllImport("__Internal")] static extern int GetViewportHeight();
 #endif
         public static string LastSavedPath { get; private set; }
+
+        /// <summary>Browser viewport height in CSS pixels (0 outside the browser).</summary>
+        public static int ViewportCssHeight()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return GetViewportHeight();
+#else
+            return 0;
+#endif
+        }
 
         public static void OpenUrl(string url)
         {

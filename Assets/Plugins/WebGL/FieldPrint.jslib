@@ -5,6 +5,9 @@ mergeInto(LibraryManager.library, {
     a.href = url; a.download = UTF8ToString(filename); document.body.appendChild(a);
     a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   },
+  GetViewportHeight: function () {
+    return (window.visualViewport ? window.visualViewport.height : window.innerHeight) | 0;
+  },
   OpenFieldLink: function (url) {
     var href = UTF8ToString(url);
     // Unity reacts a frame after the tap, still inside the browser's user-activation window.

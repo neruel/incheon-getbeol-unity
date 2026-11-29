@@ -41,6 +41,9 @@ namespace Getbeol
             Species = Catalog.creatures.ToDictionary(c => c.id);
             Journal = Journal.Read();
             Tween.Reduced = Journal.still;
+            int css = Platform.ViewportCssHeight();
+            UIKit.Compact = css > 0 && css < 520;
+            if (UIKit.Compact) Debug.Log("GETBEOL_COMPACT " + css);
 
             var canvas = new GameObject("Game Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;

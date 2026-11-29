@@ -18,6 +18,9 @@ namespace Getbeol
     public static class UIKit
     {
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+        /// <summary>Small screens (phones in landscape): small text is enlarged so it stays readable.</summary>
+        public static bool Compact;
+        public static float Readable(float size) => Compact && size < 18 ? Mathf.Min(18, size * 1.2f) : size;
         public static Action Click;   // played by every button
 
         public static Sprite Sprite(string key)
@@ -92,7 +95,7 @@ namespace Getbeol
             var t = Node(parent, "Text", a, pos, size).gameObject.AddComponent<TextMeshProUGUI>();
             t.font = display ? Theme.Display : Theme.Body;
             if (preset) t.fontSharedMaterial = preset;
-            t.fontSize = fontSize; t.color = color; t.alignment = align; t.raycastTarget = false;
+            t.fontSize = Readable(fontSize); t.color = color; t.alignment = align; t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Overflow;
             t.lineSpacing = display ? 0 : 8; t.richText = true; t.text = text;
             return t;
@@ -142,6 +145,11 @@ namespace Getbeol
             var b = bg.gameObject.AddComponent<Button>(); b.targetGraphic = bg;
             var colors = b.colors; colors.pressedColor = new Color(.86f, .86f, .86f); colors.disabledColor = new Color(.6f, .6f, .6f, .7f); b.colors = colors;
             Img(bg.transform, "i_" + icon, Anchor.Center, new Vector2(0, d * .03f), new Vector2(d * .46f, d * .46f), skins[skin].text);
+            if (Compact)   // invisible padding so small round buttons still get a finger-sized hit area on phones
+            {
+                var pad = Img(bg.transform, "white", Anchor.Center, Vector2.zero, new Vector2(d + 20, d + 20), Color.clear);
+                pad.raycastTarget = true; pad.transform.SetAsFirstSibling();
+            }
             if (caption != null)
             {
                 // caption on a small dark pill so it stays legible over bright sky or map
