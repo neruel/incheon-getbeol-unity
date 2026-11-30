@@ -10,7 +10,7 @@
 
 인천의 세 갯벌(송도 · 강화 남단 · 영종·장봉)을 탐험가 수달과 함께 누비며, 관찰 단서로 생물 18종을 찾아 도감을 채우는 **Unity 2.5D 생태 탐험 웹게임**입니다. 전국 갯벌의 약 29%가 모인 인천 갯벌의 생물다양성과 과학적 가치를 어린이와 시민이 직접 관찰하며 배울 수 있도록 만들었습니다. HTML로 만든 프로토타입 1.0의 규칙·생물 데이터를 이어받아 화면·연출·콘텐츠를 Unity로 새로 만든 완성판입니다.
 
-**기획·개발 [@nerueldev](https://github.com/nerueldev)** · 2026 인천과학상점 공모전 출품작 · 공식 홍보 영상: [게임 사이트에서 보기](https://nerueldev.github.io/incheon-getbeol-unity/youtube.html)
+**기획·개발 [@nerueldev](https://github.com/nerueldev)** · 2026 인천과학상점 공모전 출품작 · 공식 홍보 영상: [YouTube](https://youtu.be/F3VBV0OvAGc)
 
 | 타이틀 | 탐험 지도 |
 |---|---|
