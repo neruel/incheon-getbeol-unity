@@ -17,8 +17,10 @@
 <title>인천 갯벌 탐험 2.0</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#1f3b46;color:#fff3db;font:600 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden}
-#unity-canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;outline:none;background:#1f3b46}
+html,body{margin:0;height:100%;background:#1f3b46;color:#fff3db;font:600 17px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+/* iOS Safari: keep the page from scrolling/bouncing, which is what slides the toolbars in and out mid-game */
+body{position:fixed;inset:0;-webkit-text-size-adjust:100%}
+#unity-canvas{position:fixed;left:0;top:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;outline:none;background:#1f3b46;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;
  background:linear-gradient(rgba(20,40,48,.35),rgba(20,40,48,.75)),url(cover.jpg) center/cover}
 .cover img{width:min(560px,80vw);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
@@ -37,6 +39,25 @@ html,body{margin:0;height:100%;background:#1f3b46;color:#fff3db;font:600 17px "P
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
 const canvas = document.getElementById('unity-canvas');
+// Size the canvas to exactly the visible area. On iPhone the Safari toolbars change the visible height;
+// a canvas laid out for the old height gets stretched by the browser and looks soft.
+const vv = window.visualViewport;
+const fitCanvas = () => {
+  const w = Math.round(vv ? vv.width : innerWidth), h = Math.round(vv ? vv.height : innerHeight);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  canvas.style.left = (vv ? vv.offsetLeft : 0) + 'px'; canvas.style.top = (vv ? vv.offsetTop : 0) + 'px';
+};
+fitCanvas();
+if (vv) { vv.addEventListener('resize', fitCanvas); vv.addEventListener('scroll', fitCanvas); }
+addEventListener('resize', fitCanvas);
+addEventListener('orientationchange', () => { fitCanvas(); setTimeout(fitCanvas, 350); });
+// iOS ignores user-scalable=no: stop pinch-zoom and page drags from zooming/scrolling the page itself
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+// Render at the screen's real pixel density (iPhone = 3x) within a pixel budget so large hi-dpi screens stay smooth.
+const dpr = window.devicePixelRatio || 1;
+const budget = Math.sqrt(6.5e6 / Math.max(1, screen.width * screen.height));
+const renderScale = Math.max(1, Math.min(dpr, 3, budget));
 const tips = ['💡 단서 문장에 나온 생김새와 움직임을 떠올리며 갯벌을 살펴보세요.',
   '💡 그림을 끌어 움직이고, 두 손가락이나 마우스 휠로 확대할 수 있어요.',
   '💡 5분이 지나도 실패가 아니에요. 시간 제한 없이 계속 탐험할 수 있어요.',
@@ -50,7 +71,7 @@ showTip(); const tipTimer = setInterval(showTip, 4500);
 createUnityInstance(canvas, {
   dataUrl: 'Build/{{{ DATA_FILENAME }}}', frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}', codeUrl: 'Build/{{{ CODE_FILENAME }}}',
   streamingAssetsUrl: 'StreamingAssets', companyName: '{{{ COMPANY_NAME }}}', productName: '{{{ PRODUCT_NAME }}}', productVersion: '{{{ PRODUCT_VERSION }}}',
-  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+  devicePixelRatio: renderScale
 }, p => { document.getElementById('bar').style.width = Math.round(p * 100) + '%'; })
 .then(instance => { window.unityInstance = instance; clearInterval(tipTimer); document.getElementById('loading').remove(); canvas.focus(); })
 .catch(e => { document.getElementById('status').textContent = '게임을 불러오지 못했어요. 새로고침해 주세요. (' + e + ')'; console.error(e); });
