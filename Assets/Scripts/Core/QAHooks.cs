@@ -64,6 +64,12 @@ namespace Getbeol
                     case "card": Souvenir.Export(Souvenir.Kind.Card, G.Catalog.creatures[arg], G.RegionIndex(G.Catalog.creatures[arg].stage)); break;
                     case "badge": Souvenir.Export(Souvenir.Kind.Badge, null, arg); break;
                     case "wallpaper": Souvenir.Export(Souvenir.Kind.Wallpaper, null, 0); break;
+                    case "postcard": Souvenir.Export(Souvenir.Kind.Postcard, null, arg); break;
+                    case "postcardview": Dialogs.Postcard(arg); break;
+                    case "postcards": Dialogs.Postcards(); break;
+                    case "clear":   // first clear of a region: record it, then show the result with the postcard arriving
+                        G.Journal.Finish(G.Catalog.stages[arg].id, 3, 142); G.SaveJournal();
+                        G.Show(new ResultScreen(arg, 3, 142, 1, true, 0, false, true)); break;
                     case "certificate": Souvenir.Export(Souvenir.Kind.Certificate, null, 0); break;
                     case "still": G.Journal.still = arg == 1; G.SaveJournal(); break;
                 }

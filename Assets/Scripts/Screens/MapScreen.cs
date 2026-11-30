@@ -32,13 +32,16 @@ namespace Getbeol
             UIKit.Round(Safe, "home", Skin.Navy, Anchor.TopRight, new Vector2(-24, -20), 58, () => G.Show(new TitleScreen()), "처음으로").Pivot(1, 1);
             UIKit.Round(Safe, "gear", Skin.Navy, Anchor.TopRight, new Vector2(-104, -20), 58, () => Dialogs.Settings(), "설정").Pivot(1, 1);
             UIKit.Round(Safe, "book", Skin.Ivory, Anchor.TopRight, new Vector2(-184, -20), 58, () => G.Show(new JournalScreen(-1, () => G.Show(new MapScreen()))), "생태 도감").Pivot(1, 1);
+            UIKit.Round(Safe, "camera", Skin.Coral, Anchor.TopRight, new Vector2(-264, -20), 58, () => Dialogs.Postcards(), "엽서함").Pivot(1, 1);
 
             Route(map.rectTransform);
             for (int i = 0; i < 3; i++) Marker(map.rectTransform, i);
 
             // overall progress
             int total = G.Journal.found.Count;
-            UIKit.Mascot(Safe, "walk2", Anchor.BottomLeft, new Vector2(300, 60), 112).Pivot(0, 0);
+            otter = UIKit.Mascot(Safe, "walk2", Anchor.BottomLeft, new Vector2(300, 60), 112).Pivot(0, 0);
+            zzz = UIKit.Text(otter.transform, "Zz", Anchor.TopRight, new Vector2(18, 10), new Vector2(60, 34), 26, Theme.Ivory, true, TextAlignmentOptions.Center, Theme.DisplayOutline);
+            zzz.gameObject.SetActive(false);
             var card = UIKit.Panel(Safe, Panel.Glass, Anchor.BottomLeft, new Vector2(22, 22), new Vector2(330, 76));
             card.rectTransform.pivot = Vector2.zero;
             UIKit.Img(card.transform, "i_book", Anchor.Left, new Vector2(40, 0), new Vector2(34, 34), Theme.Gold);
@@ -216,9 +219,27 @@ namespace Getbeol
             }
         }
 
+        Image otter; TextMeshProUGUI zzz; float idle; bool asleep; Vector3 lastMouse;
+
+        void Doze(float dt)
+        {
+            bool active = Input.anyKey || Input.touchCount > 0 || (Input.mousePosition - lastMouse).sqrMagnitude > .5f || G.ModalOpen;
+            lastMouse = Input.mousePosition;
+            idle = active ? 0 : idle + dt;
+            bool sleep = idle > 20;
+            if (sleep == asleep || !otter) return;
+            asleep = sleep;
+            otter.sprite = UIKit.Sprite("Mascot/" + (sleep ? "sleep" : "walk2"));
+            var r = otter.sprite.rect; otter.rectTransform.sizeDelta = new Vector2(112 * r.width / r.height, 112);
+            zzz.gameObject.SetActive(sleep);
+            Tween.Pop(otter.transform, .35f, 0, .85f);
+        }
+
         public override void Tick(float dt)
         {
             t += dt;
+            Doze(dt);
+            if (zzz && asleep && !G.Journal.still) zzz.rectTransform.anchoredPosition = new Vector2(18, 10 + Mathf.Sin(t * 2f) * 6);
             if (G.Journal.still) return;
             for (int i = 0; i < 3; i++)
             {

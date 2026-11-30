@@ -6,13 +6,13 @@ namespace Getbeol
     /// <summary>SCREEN 06 — expedition complete: achievement first, then next steps and field etiquette.</summary>
     public sealed class ResultScreen : GameScreen
     {
-        readonly int region, stars, hints, rankBefore; readonly float seconds; readonly bool newBest, completedJournal;
+        readonly int region, stars, hints, rankBefore; readonly float seconds; readonly bool newBest, completedJournal, firstClear;
         CoastScene scene;
         RectTransform mascot;
         float t;
 
-        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1, bool completedJournal = false)
-        { this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; this.rankBefore = rankBefore; this.completedJournal = completedJournal; }
+        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1, bool completedJournal = false, bool firstClear = false)
+        { this.firstClear = firstClear; this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; this.rankBefore = rankBefore; this.completedJournal = completedJournal; }
 
         public override void Build()
         {
@@ -80,22 +80,31 @@ namespace Getbeol
             }
 
             // actions
-            var row = UIKit.Node(Safe, "Actions", Anchor.Bottom, new Vector2(40, 52), new Vector2(820, 70)).Pivot(.5f, 0);
+            var row = UIKit.Node(Safe, "Actions", Anchor.Bottom, new Vector2(40, 52), new Vector2(880, 70)).Pivot(.5f, 0);
             UIKit.Pill(row, "다음 탐험", "map", Skin.Gold, Anchor.Left, new Vector2(0, 0), new Vector2(220, 70), () => G.Show(new MapScreen()), 28).Pivot(0, .5f)
                 .gameObject.AddComponent<Breathe>();
             UIKit.Pill(row, "다시 탐험", "refresh", Skin.Ivory, Anchor.Left, new Vector2(234, 0), new Vector2(178, 62), () => G.Show(new FieldScreen(region)), 21).Pivot(0, .5f);
             UIKit.Pill(row, "생태 도감", "book", Skin.Ivory, Anchor.Left, new Vector2(424, 0), new Vector2(178, 62),
                 () => G.Show(new JournalScreen(region, () => G.Show(new ResultScreen(region, stars, seconds, hints, false)))), 21).Pivot(0, .5f);
             UIKit.Round(row, "download", Skin.Green, Anchor.Left, new Vector2(648, 6), 58, () => Souvenir.Export(Souvenir.Kind.Badge, null, region), "배지 저장");
-            UIKit.Round(row, "pin", Skin.Ocean, Anchor.Left, new Vector2(730, 6), 58, () => Dialogs.Visit(region), "현장 안내");
+            var postcard = UIKit.Round(row, "camera", Skin.Coral, Anchor.Left, new Vector2(730, 6), 58, () => Dialogs.Postcard(region), "탐사 엽서");
+            UIKit.Round(row, "pin", Skin.Ocean, Anchor.Left, new Vector2(812, 6), 58, () => Dialogs.Visit(region), "현장 안내");
+            if (firstClear)
+            {
+                var fresh = UIKit.Chip(row, null, "NEW", Theme.Coral, Theme.Ivory, Anchor.Left, new Vector2(744, 40), 24, 13);
+                fresh.localRotation = Quaternion.Euler(0, 0, 8);
+                postcard.gameObject.AddComponent<Breathe>().amount = .06f;
+                // the otter's postcard arrives once the badge has landed (the 18/18 rewards panel takes priority)
+                if (!completedJournal) Tween.Run(row, 2.3f, k => { }, Tween.Linear, 0, () => { if (row && !G.ModalOpen) Dialogs.Postcard(region); });
+            }
 
             UIKit.Text(Safe, "실제 갯벌에서는 물때를 먼저 확인하고, 생물은 잡지 말고 눈으로만 관찰해요.", Anchor.Bottom, new Vector2(40, 12), new Vector2(900, 26), 15,
                 Theme.Ivory, false, TextAlignmentOptions.Center, Theme.BodyShadow);
 
-            mascot = UIKit.Mascot(Safe, "success", Anchor.BottomLeft, new Vector2(40, 70), 230).Pivot(0, 0).rectTransform;
             // explorer rank: always shown under the badge, celebrated when this expedition raised it
             int rankNow = ExplorerRank.Index(G.Journal);
             bool rankUp = rankBefore >= 0 && rankNow > rankBefore;
+            mascot = UIKit.Mascot(Safe, rankUp ? "jump" : stars >= 3 ? "success" : "smile", Anchor.BottomLeft, new Vector2(40, 70), 230).Pivot(0, 0).rectTransform;
             var rankChip = UIKit.Chip(p, "medal", rankUp ? "등급 상승!  " + ExplorerRank.Names[rankNow] : ExplorerRank.Names[rankNow], rankUp ? Theme.Gold : Theme.Alpha(Theme.Navy, .85f),
                 rankUp ? Theme.Hex("#4A2E0C") : Theme.Ivory, Anchor.TopRight, new Vector2(-145, -258), 30, 14);
             rankChip.pivot = new Vector2(.5f, 1); rankChip.anchoredPosition = new Vector2(-145 + rankChip.sizeDelta.x * 0, -258);

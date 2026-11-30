@@ -131,6 +131,70 @@ namespace Getbeol
             UIKit.Pill(p, "물때 확인", "tide", Skin.Ivory, Anchor.Bottom, new Vector2(250, 30), new Vector2(220, 60), () => Platform.OpenUrl("https://www.khoa.go.kr/swtc/"), 21);
         }
 
+        /// <summary>Postcard album: one illustrated otter postcard per region, unlocked by finishing that region.</summary>
+        public static void Postcards(Action back = null)
+        {
+            var p = Frame("탐험가 수달의 엽서함", "ocean", new Vector2(900, 540), true, back);
+            if (back != null) G.ModalEscape = () => { G.CloseModal(); back(); };
+            int have = 0;
+            for (int i = 0; i < 3; i++) if (Souvenir.HasPostcard(i)) have++;
+            UIKit.Text(p, "갯벌 탐험을 마칠 때마다 탐험가 수달이 탐사 엽서를 보내 줘요.  " + have + " / 3", Anchor.Top, new Vector2(0, -74), new Vector2(800, 30), 19, Theme.Muted, false, TextAlignmentOptions.Center);
+            for (int i = 0; i < 3; i++)
+            {
+                int region = i; bool open = Souvenir.HasPostcard(i);
+                var slot = UIKit.Img(p, "white", Anchor.Top, new Vector2((i - 1) * 272, -120), new Vector2(240, 300), Color.white).Pivot(.5f, 1);
+                var art = UIKit.Node(slot.transform, "Art", Anchor.Top, new Vector2(0, -10), new Vector2(220, 200));
+                art.gameObject.AddComponent<RectMask2D>();
+                UIKit.Img(art, "Art/" + Theme.RegionKey[i], Anchor.Center, new Vector2(-14, 0), new Vector2(200 * 1.7787f, 200), open ? Color.white : new Color(.45f, .5f, .52f));
+                if (open)
+                {
+                    UIKit.Img(art, "Creatures/" + Souvenir.PostcardStar[i], Anchor.BottomRight, new Vector2(-12, 22), new Vector2(84, 84), null, true).Pivot(1, 0);
+                    UIKit.Mascot(art, Souvenir.PostcardPose[i], Anchor.BottomLeft, new Vector2(10, 4), 118).Pivot(0, 0);
+                }
+                else
+                {
+                    UIKit.Img(art, "white", Anchor.Fill, default, default, new Color(.06f, .14f, .18f, .35f));
+                    UIKit.Img(art, "i_lock", Anchor.Center, new Vector2(0, 6), new Vector2(54, 54), Theme.Ivory);
+                }
+                UIKit.Text(slot.transform, Theme.RegionShort[i] + " 엽서", Anchor.Bottom, new Vector2(0, 50), new Vector2(220, 34), 22, Theme.Navy, true, TextAlignmentOptions.Center);
+                UIKit.Text(slot.transform, open ? "눌러서 보기 · 저장" : "탐험을 마치면 도착", Anchor.Bottom, new Vector2(0, 22), new Vector2(220, 26), 15, open ? Theme.Green : Theme.Muted, false, TextAlignmentOptions.Center);
+                if (open)
+                {
+                    slot.raycastTarget = true;
+                    var b = slot.gameObject.AddComponent<Button>();
+                    b.onClick.AddListener(() => { G.Sound("tap", .6f); Postcard(region, () => Postcards(back)); });
+                }
+            }
+            Otter(p, have == 3 ? "cheer" : have > 0 ? "item" : "curious");
+            UIKit.Pill(p, "확인", "check", Skin.Gold, Anchor.Bottom, new Vector2(0, 30), new Vector2(240, 62), () => { G.CloseModal(); back?.Invoke(); }, 22);
+        }
+
+        /// <summary>One postcard, rendered at print size and shown in-game, with a save button.</summary>
+        public static void Postcard(int region, Action back = null)
+        {
+            var p = Frame("새 탐사 엽서", "coral", new Vector2(860, 560), true, back);
+            if (back != null) G.ModalEscape = () => { G.CloseModal(); back(); };
+            var tex = Souvenir.Render(Souvenir.Kind.Postcard, null, region);
+            if (tex)
+            {
+                var frame = UIKit.Img(p, "shadow", Anchor.Left, new Vector2(46, -14), new Vector2(380, 470), new Color(0, 0, 0, .25f)).Pivot(0, .5f);
+                var raw = new GameObject("Postcard", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                raw.transform.SetParent(p, false); raw.texture = tex;
+                UIKit.Place(raw.rectTransform, Anchor.Left, new Vector2(52, -8), new Vector2(352, 440)); raw.rectTransform.pivot = new Vector2(0, .5f);
+                raw.rectTransform.localRotation = Quaternion.Euler(0, 0, 1.5f);
+                raw.gameObject.AddComponent<OwnedTexture>().texture = tex;
+                Tween.Pop(raw.transform, .5f, .15f, .6f);
+            }
+            UIKit.Text(p, Theme.RegionShort[region] + " 갯벌 탐사 기록", Anchor.TopLeft, new Vector2(446, -84), new Vector2(380, 50), 32, Theme.Navy, true).Pivot(0, 1);
+            UIKit.Text(p, Souvenir.PostcardLine[region], Anchor.TopLeft, new Vector2(448, -138), new Vector2(380, 30), 19, Theme.Green, true).Pivot(0, 1);
+            var note = UIKit.Text(p, "탐험을 마친 기념으로\n탐험가 수달이 보낸 일러스트 엽서예요.\n저장해서 배경화면이나 SNS에 써 보세요.", Anchor.TopLeft,
+                new Vector2(448, -182), new Vector2(372, 96), 18, Theme.Ink).Pivot(0, 1);
+            note.enableAutoSizing = true; note.fontSizeMin = 14; note.fontSizeMax = 18; note.lineSpacing = 6;
+            UIKit.Mascot(p, "photo", Anchor.BottomRight, new Vector2(-40, 118), 150).Pivot(1, 0);
+            UIKit.Pill(p, "엽서 저장", "download", Skin.Green, Anchor.BottomLeft, new Vector2(448, 36), new Vector2(178, 62), () => Souvenir.Export(Souvenir.Kind.Postcard, null, region), 21).Pivot(0, 0);
+            UIKit.Pill(p, "엽서함", "camera", Skin.Ivory, Anchor.BottomLeft, new Vector2(638, 36), new Vector2(178, 62), () => { if (back != null) back(); else Postcards(); }, 21).Pivot(0, 0);
+        }
+
         public static void Rewards() => Rewards(null);
         public static void Rewards(Action back) => Rewards(back, true);
 
@@ -146,5 +210,12 @@ namespace Getbeol
             UIKit.Pill(p, "휴대폰 배경화면", "download", Skin.Green, Anchor.Bottom, new Vector2(-150, 34), new Vector2(270, 64), () => Souvenir.Export(Souvenir.Kind.Wallpaper, null, 0), 21);
             UIKit.Pill(p, "도감 완성 인증서", "medal", Skin.Gold, Anchor.Bottom, new Vector2(150, 34), new Vector2(270, 64), () => Souvenir.Export(Souvenir.Kind.Certificate, null, 0), 21);
         }
+    }
+
+    /// <summary>Destroys a runtime texture together with the UI that shows it.</summary>
+    public sealed class OwnedTexture : MonoBehaviour
+    {
+        public Texture texture;
+        void OnDestroy() { if (texture) Destroy(texture); }
     }
 }

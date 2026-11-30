@@ -374,9 +374,9 @@ namespace Getbeol
             if (helper && run.Elapsed > helperUntil) HideHelper();
             if (helper || run.Complete || run.Elapsed - lastProgress < 45) return;
             lastProgress = run.Elapsed; helperUntil = run.Elapsed + 8;
-            string tip = Tip(G.Species[Stage.creatures[run.Selected].id].motion) + (run.HintsLeft > 0 ? "\n그래도 어려우면 돋보기 힌트를 눌러 봐." : "");
+            string tip = Tip(G.Species[Stage.creatures[run.Selected].id].motion) + (run.HintsLeft > 0 ? "\n그래도 어려우면 돋보기 힌트를 눌러 봐." : "\n힌트는 다 썼지만, 천천히 보면 찾을 수 있어!");
             helper = UIKit.Node(Safe, "Guide", Anchor.BottomLeft, new Vector2(14, 146), new Vector2(520, 120)).Pivot(0, 0);
-            UIKit.Mascot(helper, "point", Anchor.BottomLeft, new Vector2(0, -6), 128).Pivot(0, 0);
+            UIKit.Mascot(helper, run.HintsLeft > 0 ? "point" : "oops", Anchor.BottomLeft, new Vector2(0, -6), 128).Pivot(0, 0);
             var bubble = UIKit.Panel(helper, Panel.Card, Anchor.BottomLeft, new Vector2(128, 36), new Vector2(380, 80)).Pivot(0, 0);
             var t = UIKit.Text(bubble.transform, tip, Anchor.Fill, default, default, 15, Theme.Navy, false, TextAlignmentOptions.Center);
             t.rectTransform.offsetMin = new Vector2(16, 8); t.rectTransform.offsetMax = new Vector2(-16, -8);
@@ -426,10 +426,11 @@ namespace Getbeol
             DiscoveryCard.Show(c, region, result, () =>
             {
                 if (!run.Complete) return;
+                bool firstClear = G.Journal.Best(G.Catalog.stages[region].id) == null;
                 bool newBest = run.Finish();
                 G.Sound("clear");
                 G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest, rankAtStart,
-                    journalAtStart < G.Catalog.creatures.Length && G.Journal.found.Count >= G.Catalog.creatures.Length));
+                    journalAtStart < G.Catalog.creatures.Length && G.Journal.found.Count >= G.Catalog.creatures.Length, firstClear));
             });
         }
     }

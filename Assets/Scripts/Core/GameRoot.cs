@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -170,6 +171,19 @@ namespace Getbeol
             if (!modal) return;
             modal.gameObject.SetActive(false); Destroy(modal.gameObject); modal = null;
             Current?.ModalChanged(false);
+        }
+
+        /// <summary>Short confirmation at the bottom of the screen, delivered by the otter.</summary>
+        public void Toast(string text, string pose = "photo")
+        {
+            var t = UIKit.Node(Canvas, "Toast", Anchor.Bottom, new Vector2(0, 26), new Vector2(430, 104)).Pivot(.5f, 0);
+            t.SetAsLastSibling();
+            var bubble = UIKit.Panel(t, Panel.Card, Anchor.BottomLeft, new Vector2(96, 14), new Vector2(334, 62)).Pivot(0, 0);
+            UIKit.Text(bubble.transform, text, Anchor.Center, Vector2.zero, new Vector2(300, 40), 19, Theme.Navy, true, TextAlignmentOptions.Center);
+            UIKit.Mascot(t, pose, Anchor.BottomLeft, new Vector2(0, 0), 104).Pivot(0, 0);
+            foreach (var g in t.GetComponentsInChildren<UnityEngine.UI.Graphic>()) g.raycastTarget = false;
+            Tween.Slide(t, new Vector2(0, -150), .4f);
+            Tween.Run(t, .4f, k => t.anchoredPosition = new Vector2(0, 26 - 150 * k * k), Tween.Linear, 2.4f, () => { if (t) Destroy(t.gameObject); });
         }
 
         public void SaveJournal() { Journal.Save(); Tween.Reduced = Journal.still; }

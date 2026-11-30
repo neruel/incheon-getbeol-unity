@@ -40,7 +40,8 @@ def clean_alpha(rgba):
 
 
 # Poses the game actually uses (the rest of the sheet is skipped to keep the web download small).
-KEEP = {"greet", "point", "hint", "discover", "smile", "success", "cheer", "curious", "worried", "write", "walk2"}
+KEEP = {"greet", "point", "hint", "discover", "smile", "success", "cheer", "curious", "worried", "write", "walk2",
+        "observe", "photo", "run", "jump", "excited", "oops", "sleep", "snack", "item"}
 
 
 def save_pose(sheet, box, name, scale=3):
