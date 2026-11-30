@@ -12,6 +12,7 @@ namespace Getbeol
     public sealed class FieldScreen : GameScreen
     {
         readonly int region;
+        public override string Track => Theme.RegionKey[region];
         FieldRun run;
         CoastScene scene;
         RectTransform[] targets;
@@ -428,7 +429,6 @@ namespace Getbeol
                 if (!run.Complete) return;
                 bool firstClear = G.Journal.Best(G.Catalog.stages[region].id) == null;
                 bool newBest = run.Finish();
-                G.Sound("clear");
                 G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest, rankAtStart,
                     journalAtStart < G.Catalog.creatures.Length && G.Journal.found.Count >= G.Catalog.creatures.Length, firstClear));
             });

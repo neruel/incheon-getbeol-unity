@@ -10,7 +10,8 @@
 | `Assets/Resources/Kit/logo.png` | 제작자가 생성형 AI로 만든 일러스트 로고(`Tools/mascot/source/logo.webp`)의 흰 배경을 제거한 것. 도구 `Tools/mascot/extract.py` | 타이틀·게임 정보·로딩·기념품 |
 | `Assets/Resources/Scene/` | 위 세 풍경을 원경 띠(`*_far.jpg`)와 지평선 아래가 투명한 근경(`*_near.png`)으로 나눈 패럴랙스 레이어. 생성기 `Tools/ui_kit/split_layers.py` | 2.5D 장면 |
 | `Assets/Resources/Kit/` | 이 게임용으로 SVG로 직접 그린 UI 키트(패널·버튼·리본·별·월계수·지역 배지·아이콘·스위치·구름·파도 전환)과 이전 로고. AI 생성물 아님. 생성기 `Tools/ui_kit/render_ui.py` | 모든 인터페이스 |
-| `Assets/Resources/Audio/` | 원작의 36초 합성 배경음과 음계 기반 효과음·버튼음. 생성기 `Tools/make_chimes.py` | 탐험·버튼·힌트·발견·완료 |
+| `Assets/Resources/Audio/bgm_*.wav`, `fanfare.wav` | 이 프로젝트용으로 새로 작곡·합성한 배경음악 4곡(타이틀·지도 / 송도 / 강화 남단 / 영종·장봉)과 결과 화면 팡파르. 샘플 없이 numpy 합성, 생성기 `Tools/make_music.py` | 화면·지역별 배경음악 |
+| `Assets/Resources/Audio/` (효과음) | 음계 기반 효과음·버튼음. 생성기 `Tools/make_chimes.py` | 버튼·힌트·발견·완료 |
 | `Assets/Fonts/`, `Resources/Type/` | Jua(제목, Google Fonts), Pretendard Bold(본문). 둘 다 SIL Open Font License 1.1. 게임용 TMP 문자 아틀라스와 그림자·외곽선 프리셋 | 본문·제목 |
 | `Assets/TextMesh Pro/` | Unity uGUI 패키지의 TMP Essential Resources(셰이더·설정). 번들 글꼴은 용량 때문에 제외 | 글꼴 셰이더 |
 

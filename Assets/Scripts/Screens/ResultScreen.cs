@@ -14,8 +14,12 @@ namespace Getbeol
         public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1, bool completedJournal = false, bool firstClear = false)
         { this.firstClear = firstClear; this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; this.rankBefore = rankBefore; this.completedJournal = completedJournal; }
 
+        public override string Track => null;
+
         public override void Build()
         {
+            // victory fanfare over a short silence, then the explorer theme comes back
+            G.Music("title", 2.8f); G.Sound("fanfare", .9f);
             var stage = G.Catalog.stages[region];
             scene = CoastScene.Create(Root, region);
             UIKit.Img(Root, "white", Anchor.Fill, default, default, new Color(.06f, .14f, .18f, .42f));

@@ -34,6 +34,8 @@ namespace Getbeol
         /// <summary>What Esc / Android back does while a modal is open (defaults to closing it).</summary>
         public System.Action ModalEscape;
         bool audioUnlocked;
+        const float MusicVolume = .22f;
+        string trackKey; AudioClip pendingClip; float pendingAt, musicTarget = MusicVolume;
         Rect lastSafe;
         Vector2Int lastSize;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
@@ -68,7 +70,6 @@ namespace Getbeol
                 new GameObject("Event System", typeof(EventSystem), typeof(StandaloneInputModule));
 
             music = gameObject.AddComponent<AudioSource>(); music.loop = true; music.volume = .22f; music.playOnAwake = false;
-            music.clip = Resources.Load<AudioClip>("Audio/bgm");
             ambience = gameObject.AddComponent<AudioSource>(); ambience.loop = true; ambience.volume = .32f; ambience.playOnAwake = false;
             ambience.clip = Resources.Load<AudioClip>("Audio/ambience");
             sfx = gameObject.AddComponent<AudioSource>(); sfx.volume = .34f; sfx.playOnAwake = false;
@@ -78,6 +79,7 @@ namespace Getbeol
 
         void Update()
         {
+            FadeMusic();
             if (!audioUnlocked && (Input.GetMouseButtonDown(0) || Input.touchCount > 0 || Input.anyKeyDown)) { audioUnlocked = true; SyncMusic(); }
             if (Screen.safeArea != lastSafe || Screen.width != lastSize.x || Screen.height != lastSize.y) ApplySafeArea();
             if (Input.GetKeyDown(KeyCode.Escape) && modal) { var esc = ModalEscape; if (esc != null) esc(); else CloseModal(); }
@@ -148,6 +150,7 @@ namespace Getbeol
             var group = next.Root.gameObject.AddComponent<CanvasGroup>();
             next.Safe = UIKit.Node(next.Root, "Safe area");
             next.Build();
+            if (next.Track != null) Music(next.Track);
             next.Safe.SetAsLastSibling();
             Fit(next.Safe);
             group.alpha = 0; Tween.Fade(group, 1, .35f);
@@ -187,6 +190,27 @@ namespace Getbeol
         }
 
         public void SaveJournal() { Journal.Save(); Tween.Reduced = Journal.still; }
+
+        /// <summary>Per-screen background music: fades the current loop out and the new one in (optionally after a pause).</summary>
+        public void Music(string key, float delay = 0)
+        {
+            if (key == trackKey && !pendingClip) return;
+            trackKey = key;
+            pendingClip = Resources.Load<AudioClip>("Audio/bgm_" + key);
+            pendingAt = Time.unscaledTime + delay;
+            musicTarget = 0;
+        }
+
+        void FadeMusic()
+        {
+            if (pendingClip && (music.volume <= .001f || !music.isPlaying) && Time.unscaledTime >= pendingAt)
+            {
+                music.clip = pendingClip; pendingClip = null; music.volume = 0; musicTarget = MusicVolume;
+                Debug.Log("GETBEOL_MUSIC " + (music.clip ? music.clip.name : "none"));
+                if (Journal.music && audioUnlocked) music.Play();
+            }
+            music.volume = Mathf.MoveTowards(music.volume, musicTarget, Time.unscaledDeltaTime * (musicTarget > music.volume ? .25f : .6f));
+        }
 
         public void SyncMusic()
         {
@@ -230,5 +254,7 @@ namespace Getbeol
         public virtual void Tick(float dt) { }
         public virtual void ModalChanged(bool open) { }
         public virtual void Exit() { }
+        /// <summary>Background music loop for this screen (Resources/Audio/bgm_<key>); null leaves the music to the screen.</summary>
+        public virtual string Track => "title";
     }
 }
