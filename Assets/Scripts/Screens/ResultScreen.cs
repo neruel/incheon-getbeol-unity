@@ -6,13 +6,13 @@ namespace Getbeol
     /// <summary>SCREEN 06 — expedition complete: achievement first, then next steps and field etiquette.</summary>
     public sealed class ResultScreen : GameScreen
     {
-        readonly int region, stars, hints, rankBefore; readonly float seconds; readonly bool newBest;
+        readonly int region, stars, hints, rankBefore; readonly float seconds; readonly bool newBest, completedJournal;
         CoastScene scene;
         RectTransform mascot;
         float t;
 
-        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1)
-        { this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; this.rankBefore = rankBefore; }
+        public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1, bool completedJournal = false)
+        { this.region = region; this.stars = stars; this.seconds = seconds; this.hints = hints; this.newBest = newBest; this.rankBefore = rankBefore; this.completedJournal = completedJournal; }
 
         public override void Build()
         {
@@ -24,10 +24,10 @@ namespace Getbeol
             // ribbon + laurels + stars
             var head = UIKit.Node(Safe, "Head", Anchor.Top, new Vector2(0, -26), new Vector2(700, 200)).Pivot(.5f, 1);
             var lL = UIKit.Img(head, "laurel", Anchor.Top, new Vector2(-282, -8), new Vector2(84, 138));
-            var lR = UIKit.Img(head, "laurel", Anchor.Top, new Vector2(282, -8), new Vector2(84, 138)); lR.rectTransform.localScale = new Vector3(-1, 1, 1);
+            var lRHolder = UIKit.Node(head, "Laurel right", Anchor.Top, new Vector2(282, -8), new Vector2(84, 138));
+            var lR = UIKit.Img(lRHolder, "laurel", Anchor.Fill, default, default); lR.rectTransform.localScale = new Vector3(-1, 1, 1);
             var ribbon = UIKit.Ribbon(head, "탐험 완료!", "coral", Anchor.Top, new Vector2(0, -12), 540, 44);
-            Tween.Pop(ribbon, .55f, .05f, .5f); Tween.Pop(lL.transform, .5f, .2f, .3f); Tween.Pop(lR.transform, .5f, .2f, .3f);
-            lR.rectTransform.localScale = new Vector3(-1, 1, 1);
+            Tween.Pop(ribbon, .55f, .05f, .5f); Tween.Pop(lL.transform, .5f, .2f, .3f); Tween.Pop(lRHolder, .5f, .2f, .3f);
             for (int i = 0; i < 3; i++)
             {
                 bool on = i < stars; float size = i == 1 ? 92 : 76;
@@ -100,7 +100,8 @@ namespace Getbeol
                 rankUp ? Theme.Hex("#4A2E0C") : Theme.Ivory, Anchor.TopRight, new Vector2(-145, -258), 30, 14);
             rankChip.pivot = new Vector2(.5f, 1); rankChip.anchoredPosition = new Vector2(-145 + rankChip.sizeDelta.x * 0, -258);
             if (rankUp) { Tween.Pop(rankChip, .6f, 1.4f, .2f); G.Sound("clear", .5f); }
-            if (G.Journal.found.Count >= 18) Dialogs.Rewards();
+            // celebrate the 18/18 journal only on the expedition that completed it (the screen's own otter already cheers)
+            if (completedJournal) Dialogs.Rewards(null, false);
         }
 
         void Stat(Transform p, string icon, string label, string value, float y, Color color)

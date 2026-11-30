@@ -32,7 +32,7 @@ namespace Getbeol
         Vector2 press, last;
 
         Coast Stage => run.Stage;
-        int rankAtStart;
+        int rankAtStart, journalAtStart;
         Vector2[] home;   // this run's hiding spot per creature (world points)
         /// <summary>QA: -1 = normal (alternates only on replays), 0 = always usual spots, 1 = always alternates.</summary>
         public static int ForceVariant = -1;
@@ -44,6 +44,7 @@ namespace Getbeol
         {
             run = new FieldRun(G.Catalog.stages[region], G.Journal);
             rankAtStart = ExplorerRank.Index(G.Journal);
+            journalAtStart = G.Journal.found.Count;
             scene = CoastScene.Create(Root, region);
             int n = Stage.creatures.Length;
             targets = new RectTransform[n]; arts = new Image[n];
@@ -156,12 +157,14 @@ namespace Getbeol
 
         void SlotPressed(int i)
         {
+            if (celebrating) return;
             if (run.IsFound(i)) { DiscoveryCard.Show(G.Species[Stage.creatures[i].id], region, Discovery.AlreadyFound, null); return; }
             run.Selected = i; RefreshHud();
         }
 
         void UseHint()
         {
+            if (celebrating) return;
             if (!run.UseHint()) return;
             G.Sound("hint");
             lastProgress = run.Elapsed; HideHelper();
@@ -173,6 +176,7 @@ namespace Getbeol
 
         void LeaveToMap()
         {
+            if (celebrating) return;
             Dialogs.Choice("지도로 돌아갈까요?", "발견한 생물은 도감에 그대로 남아요.\n이번 탐험의 시간 기록은 종료됩니다.", "계속 탐험", null, "지도로", () => G.Show(new MapScreen()), "ocean", "curious");
         }
 
@@ -184,14 +188,15 @@ namespace Getbeol
             bool still = G.Journal.still;
             scene.Tick(dt, still);
             if (!still) time += dt;
-            if (!paused && Application.isFocused && !run.Complete)
+            // the clock, input and guide pause for modals, screen wipes and the discovery glide
+            if (!paused && !celebrating && !G.Transitioning && Application.isFocused && !run.Complete)
             {
                 if (run.Tick(dt)) OnTimeout();
-                if (!celebrating) { Gestures(); Keys(dt); }
+                Gestures(); Keys(dt);
                 Helper();
             }
-            int second = Mathf.CeilToInt(run.Remaining);
-            if (second != shownSecond || run.TimedOut)
+            int second = run.TimedOut ? -1 : Mathf.CeilToInt(run.Remaining);
+            if (second != shownSecond)
             {
                 shownSecond = second;
                 clock.text = run.TimedOut ? "자유 탐험" : Theme.Clock(second);
@@ -330,7 +335,7 @@ namespace Getbeol
                 Tween.OutCubic, 0, () => { if (r) Object.Destroy(r.gameObject); });
             if (++misses < 3) return;
             misses = 0;
-            var home = trayRoot.anchoredPosition;
+            var home = new Vector2(0, 10);   // the tray's rest position (not sampled: it may be mid-slide or mid-shake)
             Tween.Run(trayRoot, .4f, k => trayRoot.anchoredPosition = home + new Vector2(Mathf.Sin(k * Mathf.PI * 6) * 8 * (1 - k), 0), Tween.Linear, 0,
                 () => { if (trayRoot) trayRoot.anchoredPosition = home; });
         }
@@ -398,6 +403,8 @@ namespace Getbeol
             RefreshHud();
             // the camera glides to the creature, which bounces with a sparkle burst, then the card opens
             celebrating = true; celebratingSlot = i;
+            var shield = UIKit.Img(Safe, "white", Anchor.Fill, default, default, Color.clear);
+            shield.raycastTarget = true;
             var target = targets[i].anchoredPosition;
             float z0 = scene.Zoom, z1 = Mathf.Max(scene.Zoom, 2f); var p0 = scene.Pan;
             float baseScale = scene.WorldScale / scene.Zoom;
@@ -410,7 +417,7 @@ namespace Getbeol
                 var screenPos = RectTransformUtility.WorldToScreenPoint(null, targets[i].position);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(Safe, screenPos, null, out var local);
                 Burst.Play(Safe, local, 16, Theme.Gold, 140);
-                Tween.Run(scene, .35f, _ => { }, Tween.Linear, 0, () => { celebrating = false; celebratingSlot = -1; ShowCard(c, result); });
+                Tween.Run(scene, .35f, _ => { }, Tween.Linear, 0, () => { if (shield) Object.Destroy(shield.gameObject); celebrating = false; celebratingSlot = -1; ShowCard(c, result); });
             });
         }
 
@@ -421,7 +428,8 @@ namespace Getbeol
                 if (!run.Complete) return;
                 bool newBest = run.Finish();
                 G.Sound("clear");
-                G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest, rankAtStart));
+                G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest, rankAtStart,
+                    journalAtStart < G.Catalog.creatures.Length && G.Journal.found.Count >= G.Catalog.creatures.Length));
             });
         }
     }

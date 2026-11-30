@@ -52,6 +52,7 @@ namespace Getbeol
                     case "audit": Debug.Log("GETBEOL_AUDIT overflow=[" + JournalBook.AuditOverflow(G.Canvas) + "]"); break;
                     case "variant": FieldScreen.ForceVariant = arg; break;   // -1 normal, 0 usual spots, 1 alternates
                     case "reveal": (G.Current as FieldScreen)?.QAReveal(); break;
+                    case "transitions": GameRoot.Transitions = arg == 1; break;   // re-enable the tide wipe for recordings
                     case "compact": UIKit.Compact = arg == 1; G.Show(new TitleScreen()); break;
                     case "note": ScienceNotes.Show(arg); break;
                     case "result": G.Show(new ResultScreen(arg, 3, 142, 1, true)); break;

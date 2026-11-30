@@ -12,7 +12,8 @@ namespace Getbeol
     {
         CoastScene scene;
         TideWater water;
-        float level, goal, phase;
+        float level, goal, phase, drawnLevel = -1;
+        int shownPct = -1;
         bool auto;
         TextMeshProUGUI caption, state, gaugeText;
         RectTransform gaugeFill;
@@ -75,9 +76,10 @@ namespace Getbeol
             scene.Tick(dt, still);
             if (auto) { phase += dt * .16f; goal = .5f - .5f * Mathf.Cos(phase); }
             level = Mathf.MoveTowards(level, goal, dt * (still ? 8 : auto ? 1 : .32f));
-            water.Draw(level, still ? 0 : Time.unscaledTime);
+            if (!still || !Mathf.Approximately(level, drawnLevel)) { water.Draw(level, still ? 0 : Time.unscaledTime); drawnLevel = level; }
             gaugeFill.sizeDelta = new Vector2(22, Mathf.Lerp(22, 200, level));
-            gaugeText.text = Mathf.RoundToInt(level * 100) + "%";
+            int pct = Mathf.RoundToInt(level * 100);
+            if (pct != shownPct) { shownPct = pct; gaugeText.text = pct + "%"; }
             if (auto)
             {
                 bool rising = Mathf.Sin(phase) > 0;

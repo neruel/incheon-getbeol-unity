@@ -19,6 +19,16 @@ namespace Getbeol
         CoastalFlock flock;
         Material light;
         float time, baseScale = 1;
+        bool flockPosed;
+        Vector2 fittedSize;
+
+        // browser resize / phone rotation: keep the painting covering the view
+        void LateUpdate()
+        {
+            if (!viewport) return;
+            var size = viewport.rect.size;
+            if (size != fittedSize && size.x > 1 && size.y > 1) { fittedSize = size; SetView(Zoom, Pan); }
+        }
         public float Zoom { get; private set; } = 1;
         public Vector2 Pan { get; private set; }
         public float WorldScale => baseScale * Zoom;
@@ -135,7 +145,7 @@ namespace Getbeol
                 float x = Mathf.Repeat(i * 470 + 60 + time * (5 + i * 2.2f), W + 300) - 280;
                 c.anchoredPosition = new Vector2(x, c.anchoredPosition.y);
             }
-            flock.Pose(time);
+            if (!still || !flockPosed) { flock.Pose(time); flockPosed = true; }
             if (foreLeft && !still)
             {
                 foreLeft.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(time * .9f) * 1.2f);

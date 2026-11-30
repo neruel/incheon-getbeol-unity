@@ -165,7 +165,9 @@ namespace Getbeol
                 UIKit.Pill(page, "종 자료", "link", Skin.Ivory, Anchor.BottomLeft, new Vector2(30, 22), new Vector2(150, 52), () => Platform.OpenUrl(entry.url), 19).Pivot(0, 0);
                 UIKit.Pill(page, "카드 저장", "download", Skin.Green, Anchor.BottomLeft, new Vector2(192, 22), new Vector2(170, 52),
                     () => Souvenir.Export(Souvenir.Kind.Card, entry, region), 19).Pivot(0, 0);
-                if (total >= 18) UIKit.Pill(page, "완성 기념품", "medal", Skin.Gold, Anchor.BottomRight, new Vector2(-30, 22), new Vector2(180, 52), Dialogs.Rewards, 19).Pivot(1, 0);
+                if (total >= 18) UIKit.Pill(page, "완성 기념품", "medal", Skin.Gold, Anchor.BottomRight, new Vector2(-30, 22), new Vector2(180, 52),
+                    // inside the field the journal is itself a modal: come back to it after the rewards panel
+                    () => { if (G.ModalOpen) Dialogs.Rewards(() => Build(G.OpenModal(.88f), region, close)); else Dialogs.Rewards(); }, 19).Pivot(1, 0);
             }
             else Fact(page, "search", "관찰 단서", entry.hint, y, Theme.Green, true);
         }

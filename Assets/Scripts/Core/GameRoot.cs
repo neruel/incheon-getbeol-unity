@@ -21,6 +21,8 @@ namespace Getbeol
         public Journal Journal { get; set; }
         public GameScreen Current { get; private set; }
         public bool ModalOpen => modal;
+        /// <summary>True while a screen-change wipe is running; screens ignore gameplay input and timers meanwhile.</summary>
+        public bool Transitioning => curtain;
         public RectTransform Canvas { get; private set; }
 
         RectTransform screenLayer, modalLayer, modal, curtainLayer, curtain;
@@ -43,6 +45,9 @@ namespace Getbeol
             Catalog = JsonUtility.FromJson<Catalog>(Resources.Load<TextAsset>("Data/catalog").text);
             Species = Catalog.creatures.ToDictionary(c => c.id);
             Journal = Journal.Read();
+            Journal.found.RemoveAll(id => !Species.ContainsKey(id));
+            Journal.seen.RemoveAll(id => !Species.ContainsKey(id));
+            Journal.records.RemoveAll(r => System.Array.FindIndex(Catalog.stages, s => s.id == r.id) < 0);
             Tween.Reduced = Journal.still;
             int css = Platform.ViewportCssHeight();
             UIKit.Compact = css > 0 && css < 520;
@@ -100,9 +105,13 @@ namespace Getbeol
         /// </summary>
         public void Show(GameScreen next)
         {
+            if (curtain) { pending = next; return; }   // a wipe is already running: it will show the latest request
             if (!Transitions || Tween.Reduced || Current == null) { ShowNow(next); return; }
-            if (curtain) { pending = next; return; }
             pending = next;
+            CloseModal();
+            // input is blocked from the first frame, not only once the wave reaches the pointer
+            var blocker = UIKit.Img(curtainLayer, "white", Anchor.Fill, default, default, Color.clear);
+            blocker.raycastTarget = true;
             float w = Canvas.rect.width, edge = 220;
             curtain = UIKit.Node(curtainLayer, "Tide wipe", Anchor.Left, Vector2.zero, new Vector2(w + edge * 2, Canvas.rect.height + 40)).Pivot(0, .5f);
             var band = UIKit.Img(curtain, "white", Anchor.Fill, default, default, Theme.Ocean);
@@ -121,6 +130,7 @@ namespace Getbeol
                 Tween.Run(c, .36f, k => c.anchoredPosition = new Vector2(Mathf.LerpUnclamped(cover, to, k), 0), Tween.InOut, .04f, () =>
                 {
                     if (c) Destroy(c.gameObject);
+                    if (blocker) Destroy(blocker.gameObject);
                     curtain = null;
                     if (pending != null) { var again = pending; pending = null; Show(again); }
                 });

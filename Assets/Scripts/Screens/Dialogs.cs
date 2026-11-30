@@ -52,7 +52,7 @@ namespace Getbeol
             UIKit.Pill(p, second, null, Skin.Gold, Anchor.Bottom, new Vector2(150, 34), new Vector2(270, 66), () => { G.CloseModal(); b?.Invoke(); }, 23);
         }
 
-        public static void Confirm(string title, string body, Action yes) => Choice(title, body, "취소", null, "확인", yes, "coral", "worried");
+        public static void Confirm(string title, string body, Action yes, Action back = null) => Choice(title, body, "취소", back, "확인", yes, "coral", "worried");
 
         public static void Settings(Action afterReset = null)
         {
@@ -67,8 +67,8 @@ namespace Getbeol
                     G.Journal = new Journal { music = j.music, sound = j.sound, still = j.still };
                     G.SaveJournal();
                     (afterReset ?? (() => G.Show(new TitleScreen())))();
-                }), 21);
-            UIKit.Pill(p, "게임 정보", "info", Skin.Ivory, Anchor.Bottom, new Vector2(146, 34), new Vector2(240, 62), About, 21);
+                }, () => Settings(afterReset)), 21);
+            UIKit.Pill(p, "게임 정보", "info", Skin.Ivory, Anchor.Bottom, new Vector2(146, 34), new Vector2(240, 62), () => About(() => Settings(afterReset)), 21);
         }
 
         static void Row(RectTransform p, string icon, string label, float y, bool on, Action<bool> change)
@@ -91,9 +91,12 @@ namespace Getbeol
             });
         }
 
-        public static void About()
+        public static void About() => About(null);
+
+        public static void About(Action back)
         {
-            var p = Frame("게임 정보", "ocean", new Vector2(900, 560));
+            var p = Frame("게임 정보", "ocean", new Vector2(900, 560), true, back);
+            if (back != null) G.ModalEscape = () => { G.CloseModal(); back(); };
             UIKit.Img(p, "Kit/logo", Anchor.Top, new Vector2(0, -50), new Vector2(200, 147), null, true);
             UIKit.Text(p, "인천의 자연에서 과학을 발견하다.", Anchor.Top, new Vector2(0, -196), new Vector2(700, 36), 22, Theme.Green, false, TextAlignmentOptions.Center);
             string body =
@@ -101,7 +104,7 @@ namespace Getbeol
                 "<size=16><color=#6E6A5E>인천대학교 또는 학과의 공식 제작물이 아닌 개인 프로젝트입니다.  ·  버전 2.0.0 (Unity)</color></size>\n\n" +
                 "<b>제작 목적</b>  인천 갯벌의 생물다양성과 과학적 가치를 어린이와 시민이 관찰하며 배우는 지역 과학문화 게임\n" +
                 "<b>과학 자료</b>  해양생명자원통합정보시스템(MBRIS), 국립생태원, WoRMS, 인천 지역 연구 보고서 — 생물별 출처는 도감에 표기\n" +
-                "<b>그림</b>  배경·지도·생물·마스코트는 생성형 AI(OpenAI 이미지 생성)로 만든 교육용 재현 그림이며, 실제 지형·건물·출현 시기와 다를 수 있습니다. UI·로고·아이콘은 이 게임용 벡터 작업\n" +
+                "<b>그림</b>  배경·지도·생물은 생성형 AI(OpenAI 이미지 생성)로 만든 교육용 재현 그림이며, 실제 지형·건물·출현 시기와 다를 수 있습니다. 탐험가 수달 마스코트와 로고는 제작자가 생성형 AI로 디자인, UI·아이콘은 이 게임용 벡터 작업\n" +
                 "<b>소리</b>  합성 배경음과 효과음  ·  <b>글꼴</b>  Jua, Pretendard (SIL Open Font License 1.1)\n" +
                 "<b>AI 활용</b>  그림 생성과 코드 작성에 생성형 AI 도구를 활용했고, 과학 내용은 공개 자료와 대조했습니다.";
             var t = UIKit.Text(p, body, Anchor.Top, new Vector2(0, -240), new Vector2(800, 280), 17, Theme.Ink);
@@ -128,10 +131,14 @@ namespace Getbeol
             UIKit.Pill(p, "물때 확인", "tide", Skin.Ivory, Anchor.Bottom, new Vector2(250, 30), new Vector2(220, 60), () => Platform.OpenUrl("https://www.khoa.go.kr/swtc/"), 21);
         }
 
-        public static void Rewards()
+        public static void Rewards() => Rewards(null);
+        public static void Rewards(Action back) => Rewards(back, true);
+
+        public static void Rewards(Action back, bool otter)
         {
-            var p = Frame("18종 도감 완성!", "coral", new Vector2(720, 400));
-            Otter(p, "success");
+            var p = Frame("18종 도감 완성!", "coral", new Vector2(720, 400), true, back);
+            if (back != null) G.ModalEscape = () => { G.CloseModal(); back(); };
+            if (otter) Otter(p, "success");
             UIKit.Img(p, "laurel", Anchor.Top, new Vector2(-120, -80), new Vector2(80, 130));
             var r = UIKit.Img(p, "laurel", Anchor.Top, new Vector2(120, -80), new Vector2(80, 130)); r.rectTransform.localScale = new Vector3(-1, 1, 1);
             UIKit.Img(p, "star_on", Anchor.Top, new Vector2(0, -70), new Vector2(130, 130));
