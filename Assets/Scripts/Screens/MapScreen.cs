@@ -60,7 +60,9 @@ namespace Getbeol
         void Route(RectTransform map)
         {
             var route = UIKit.Node(map, "Route");
-            var mapSize = map.sizeDelta;
+            // the painting's own pixel size: map.sizeDelta is unusable here because the AspectRatioFitter
+            // switches the image to stretch anchors (sizeDelta ~ 0), which made every dot position NaN
+            var mapSize = new Vector2(1672, 941);
             var dots = new List<(Vector2 uv, Color color)>();
             const int samples = 64;
             const float spacing = 22f;

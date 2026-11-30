@@ -105,9 +105,10 @@ namespace Getbeol
                 }
                 if (!auditingOverflow && known && G.Journal.MarkSeen(id))
                 {
-                    var stamp = UIKit.Sliced(frame.transform, "bar", Anchor.Center, new Vector2(18, 8), new Vector2(96, 40),
-                        Theme.Alpha(Theme.Coral, .92f), 40f / 24f).rectTransform;
-                    UIKit.Text(stamp, "발견!", Anchor.Fill, default, default, 22, Color.white, true, TextAlignmentOptions.Midline);
+                    // sits on the card's lower-right edge so the specimen illustration stays visible
+                    var stamp = UIKit.Sliced(frame.transform, "bar", Anchor.BottomRight, new Vector2(10, 46), new Vector2(72, 30),
+                        Theme.Alpha(Theme.Coral, .94f), 30f / 24f).Pivot(1, 0).rectTransform;
+                    UIKit.Text(stamp, "발견!", Anchor.Fill, default, default, 17, Color.white, true, TextAlignmentOptions.Midline);
                     stamp.gameObject.SetActive(false);
                     bool firstStamp = stampCount == 0;
                     Tween.Run(stamp, .24f, progress =>
