@@ -51,7 +51,7 @@ namespace Getbeol
                 UIKit.Chip(col, "medal", ExplorerRank.Name(G.Journal) + "   ·   도감 " + found + " / 18", new Color(.15f, .27f, .33f, .85f), Theme.Ivory,
                     Anchor.Top, new Vector2(0, -292), 36, 15).Pivot(.5f, 1);
 
-            UIKit.Text(Safe, "기획·개발  @nerueldev   ·   인천대학교 창의인재개발학과   ·   2026 개인 제작 프로젝트", Anchor.Bottom, new Vector2(0, 16),
+            UIKit.Text(Safe, "기획·개발  @nerueldev   ·   2026 인천과학상점 공모전 출품작", Anchor.Bottom, new Vector2(0, 16),
                 new Vector2(900, 28), 15, Theme.Alpha(Theme.Ivory, .9f), false, TextAlignmentOptions.Midline, Theme.BodyShadow);
             UIKit.Round(Safe, "info", Skin.Navy, Anchor.BottomRight, new Vector2(-30, 40), 54, Dialogs.About, "게임 정보");
         }

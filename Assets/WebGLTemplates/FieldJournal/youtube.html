@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인천 갯벌 탐험 2.0 · 공식 영상</title>
+<style>
+html,body{margin:0;height:100%;background:#1f3b46;color:#fff3db;font:600 18px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+main{min-height:100%;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;box-sizing:border-box;
+ background:linear-gradient(rgba(20,40,48,.45),rgba(20,40,48,.8)),url(cover.jpg) center/cover}
+img{width:min(420px,70vw);height:auto}
+a{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:999px;background:#efc15a;color:#274653;text-decoration:none}
+</style>
+</head>
+<body>
+<main><img src="logo.png" alt="인천 갯벌 탐험 2.0"><p id="msg">공식 홍보 영상을 준비하고 있어요.</p><a href="./">게임으로 돌아가기</a></main>
+<script>
+// The official promo video. Set this one line to the YouTube link (e.g. https://youtu.be/XXXXXXXXXXX) — no rebuild needed.
+const VIDEO = "";
+if (VIDEO) { document.getElementById('msg').textContent = '공식 영상으로 이동하는 중…'; location.replace(VIDEO); }
+</script>
+</body>
+</html>

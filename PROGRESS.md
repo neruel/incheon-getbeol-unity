@@ -4,9 +4,9 @@
 
 Unity 리메이크 1차 완성. 저장소 공개, GitHub Pages 배포 완료.
 
-- 소스: https://github.com/neruel/incheon-getbeol-unity (main)
-- 게임: https://neruel.github.io/incheon-getbeol-unity/ (gh-pages)
-- 원작(HTML): https://github.com/neruel/incheon-getbeol
+- 소스: https://github.com/nerueldev/incheon-getbeol-unity (main)
+- 게임: https://nerueldev.github.io/incheon-getbeol-unity/ (gh-pages)
+- 원작(HTML 프로토타입 1.0): 비공개 저장소
 
 ## 리메이크에서 한 일
 
@@ -80,6 +80,11 @@ Unity 리메이크 1차 완성. 저장소 공개, GitHub Pages 배포 완료.
 - 웹 페이지가 캔버스를 실제로 보이는 영역(visualViewport)에 맞춰 다시 잡도록 수정: 사파리 상단·하단 바가 나타나 높이가 바뀌어도 늘어나 흐려지지 않음. 페이지 스크롤·핀치 확대를 막아 플레이 중 바가 내려오는 일 자체를 줄임.
 - 렌더링 배율을 최대 2배 → 기기 실제 배율(아이폰 3배)로, 큰 고해상도 화면은 픽셀 예산(약 650만)으로 제한.
 - 검증: 아이폰 크기·3배 배율 에뮬레이션에서 캔버스 해상도 2556×1179 확인, 높이 393→330→393 변화에 맞춰 즉시 재조정. 데스크톱·휴대폰 QA 콘솔 오류 0. 실제 아이폰 확인은 아직.
+
+### 2026-11-30 · 공개 정보 정리(닉네임 전환)
+- 계정 이름 변경(neruel → nerueldev)으로 게임 주소가 nerueldev.github.io로 바뀜. 예전 주소는 GitHub Pages가 넘겨 주지 않아 404 → 공유 미리보기·README·영상·발표 자료의 주소와 QR을 새 주소로 교체.
+- 게임·README·빌드 설정의 실명을 닉네임 @nerueldev와 '2026 인천과학상점 공모전 출품작'으로 교체, git 기록에서도 실명과 실명이 보이던 스크린샷을 다시 써서 제거. 빌드 제작사 이름 변경으로 브라우저 저장 위치가 바뀌어 기존 플레이 기록은 한 번 초기화됨.
+- 게임 정보 왼쪽에 '공식 유튜브'(youtube.html 경유 — 링크는 재빌드 없이 교체)와 '개발자 정보' 버튼 추가.
 
 ## 실행
 

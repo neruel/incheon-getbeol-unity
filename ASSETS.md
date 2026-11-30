@@ -15,7 +15,7 @@
 | `Assets/Fonts/`, `Resources/Type/` | Jua(제목, Google Fonts), Pretendard Bold(본문). 둘 다 SIL Open Font License 1.1. 게임용 TMP 문자 아틀라스와 그림자·외곽선 프리셋 | 본문·제목 |
 | `Assets/TextMesh Pro/` | Unity uGUI 패키지의 TMP Essential Resources(셰이더·설정). 번들 글꼴은 용량 때문에 제외 | 글꼴 셰이더 |
 
-원작의 교육용 그림과 합성 음원을 제작자의 지시에 따라 이전했다. 게임 그림·코드·기념품의 별도 재사용은 제작자에게 문의한다. 과학 자료는 각 제공 기관의 이용 조건을 따른다. 글꼴 고지는 [Licenses](Licenses)에 있다. [원작 에셋 기록](https://github.com/neruel/incheon-getbeol/blob/main/ASSETS.md) · [Jua](https://github.com/google/fonts/tree/main/ofl/jua) · [Pretendard](https://github.com/orioncactus/pretendard)
+원작의 교육용 그림과 합성 음원을 제작자의 지시에 따라 이전했다. 게임 그림·코드·기념품의 별도 재사용은 제작자에게 문의한다. 과학 자료는 각 제공 기관의 이용 조건을 따른다. 글꼴 고지는 [Licenses](Licenses)에 있다. [Jua](https://github.com/google/fonts/tree/main/ofl/jua) · [Pretendard](https://github.com/orioncactus/pretendard)
 
 ## 신규 풍경 생성 지시
 
