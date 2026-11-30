@@ -23,18 +23,28 @@ namespace Getbeol
             return panel;
         }
 
-        public static void Message(string title, string body, string label, Action action, string icon = "compass")
+        /// <summary>The otter stands beside the panel's lower-left corner, reacting to the message.</summary>
+        static void Otter(RectTransform panel, string pose)
+        {
+            if (string.IsNullOrEmpty(pose)) return;
+            var o = UIKit.Mascot(panel, pose, Anchor.BottomLeft, new Vector2(-118, -6), 168).Pivot(0, 0);
+            Tween.Pop(o.transform, .5f, .2f, .5f);
+        }
+
+        public static void Message(string title, string body, string label, Action action, string icon = "compass", string mascot = null)
         {
             var p = Frame(title, "green", new Vector2(700, 330), false);
+            Otter(p, mascot);
             UIKit.Text(p, body, Anchor.Top, new Vector2(0, -80), new Vector2(600, 140), 22, Theme.Ink, false, TextAlignmentOptions.Center);
             Action go = () => { G.CloseModal(); action?.Invoke(); };
             UIKit.Pill(p, label, icon, Skin.Gold, Anchor.Bottom, new Vector2(0, 34), new Vector2(280, 68), go, 26);
             G.ModalEscape = go;
         }
 
-        public static void Choice(string title, string body, string first, Action a, string second, Action b, string ribbon = "ocean")
+        public static void Choice(string title, string body, string first, Action a, string second, Action b, string ribbon = "ocean", string mascot = null)
         {
             var p = Frame(title, ribbon, new Vector2(720, 340), false);
+            Otter(p, mascot);
             UIKit.Text(p, body, Anchor.Top, new Vector2(0, -84), new Vector2(620, 130), 22, Theme.Ink, false, TextAlignmentOptions.Center);
             Action firstAction = () => { G.CloseModal(); a?.Invoke(); };
             UIKit.Pill(p, first, null, Skin.Ivory, Anchor.Bottom, new Vector2(-150, 34), new Vector2(270, 66), firstAction, 23);
@@ -42,7 +52,7 @@ namespace Getbeol
             UIKit.Pill(p, second, null, Skin.Gold, Anchor.Bottom, new Vector2(150, 34), new Vector2(270, 66), () => { G.CloseModal(); b?.Invoke(); }, 23);
         }
 
-        public static void Confirm(string title, string body, Action yes) => Choice(title, body, "취소", null, "확인", yes, "coral");
+        public static void Confirm(string title, string body, Action yes) => Choice(title, body, "취소", null, "확인", yes, "coral", "worried");
 
         public static void Settings(Action afterReset = null)
         {
@@ -84,7 +94,7 @@ namespace Getbeol
         public static void About()
         {
             var p = Frame("게임 정보", "ocean", new Vector2(900, 560));
-            UIKit.Img(p, "Kit/logo", Anchor.Top, new Vector2(0, -60), new Vector2(330, 129), null, true);
+            UIKit.Img(p, "Kit/logo", Anchor.Top, new Vector2(0, -50), new Vector2(200, 147), null, true);
             UIKit.Text(p, "인천의 자연에서 과학을 발견하다.", Anchor.Top, new Vector2(0, -196), new Vector2(700, 36), 22, Theme.Green, false, TextAlignmentOptions.Center);
             string body =
                 "<b>기획·개발</b>  @nerueldev  ·  인천대학교 창의인재개발학과  ·  2026년 개인 제작 프로젝트\n" +
@@ -121,6 +131,7 @@ namespace Getbeol
         public static void Rewards()
         {
             var p = Frame("18종 도감 완성!", "coral", new Vector2(720, 400));
+            Otter(p, "success");
             UIKit.Img(p, "laurel", Anchor.Top, new Vector2(-120, -80), new Vector2(80, 130));
             var r = UIKit.Img(p, "laurel", Anchor.Top, new Vector2(120, -80), new Vector2(80, 130)); r.rectTransform.localScale = new Vector3(-1, 1, 1);
             UIKit.Img(p, "star_on", Anchor.Top, new Vector2(0, -70), new Vector2(130, 130));

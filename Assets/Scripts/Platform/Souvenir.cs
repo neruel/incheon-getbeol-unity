@@ -64,7 +64,7 @@ namespace Getbeol
 
         static void Footer(RectTransform root, float h)
         {
-            UIKit.Img(root, "Kit/logo", Anchor.Bottom, new Vector2(0, 46), new Vector2(300, 118), null, true);
+            UIKit.Img(root, "Kit/logo", Anchor.Bottom, new Vector2(0, 52), new Vector2(204, 150), null, true);
             UIKit.Text(root, "인천의 자연에서 과학을 발견하다  ·  2026", Anchor.Bottom, new Vector2(0, 16), new Vector2(900, 30), 22, Theme.Muted, false, TextAlignmentOptions.Center);
         }
 
@@ -107,7 +107,7 @@ namespace Getbeol
             UIKit.Img(root, "white", Anchor.Fill, default, default, Theme.Hex("#F6E9CC"));
             Art(root, "yeongjong", w, 760);
             UIKit.Img(root, "fade_top", Anchor.Top, new Vector2(0, -560), new Vector2(w, 220), Theme.Hex("#F6E9CC")).rectTransform.localScale = new Vector3(1, -1, 1);
-            UIKit.Img(root, "Kit/logo", Anchor.Top, new Vector2(0, -150), new Vector2(760, 298), null, true);
+            UIKit.Img(root, "Kit/logo", Anchor.Top, new Vector2(0, -110), new Vector2(560, 411), null, true);
             for (int i = 0; i < 18; i++)
             {
                 var c = G.Catalog.creatures[i];

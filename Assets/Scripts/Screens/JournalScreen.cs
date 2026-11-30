@@ -56,6 +56,7 @@ namespace Getbeol
             UIKit.Bar(prog.transform, Anchor.Left, new Vector2(118, 0), new Vector2(150, 12), total / 18f, Theme.Gold, new Color(1, 1, 1, .16f)).transform.parent.GetComponent<RectTransform>().Pivot(0, .5f);
             UIKit.Text(prog.transform, total + " / 18", Anchor.Right, new Vector2(-26, 0), new Vector2(90, 34), 23, Theme.Gold, true, TextAlignmentOptions.Right).Pivot(1, .5f);
             UIKit.Round(host, "close", Skin.Navy, Anchor.TopRight, new Vector2(-20, -16), 58, close, "닫기").Pivot(1, 1);
+            UIKit.Mascot(host, "write", Anchor.TopRight, new Vector2(-92, -4), 84).Pivot(1, 1);
 
             // the book
             var book = UIKit.Node(host, "Book", Anchor.Center, new Vector2(0, -38), new Vector2(1200, 590));
@@ -76,9 +77,10 @@ namespace Getbeol
             }
             var coast = G.Catalog.stages[region];
             int got = G.Collected(coast);
-            UIKit.Text(left.transform, coast.name, Anchor.TopLeft, new Vector2(34, -92), new Vector2(330, 40), 28, Theme.Navy, true).Pivot(0, 1);
-            UIKit.Bar(left.transform, Anchor.TopRight, new Vector2(-100, -104), new Vector2(120, 12), got / 6f, Theme.RegionColor[region]).transform.parent.GetComponent<RectTransform>().Pivot(1, 1);
-            UIKit.Text(left.transform, got + " / 6", Anchor.TopRight, new Vector2(-32, -92), new Vector2(66, 36), 22, Theme.Navy, true, TextAlignmentOptions.Right).Pivot(1, 1);
+            // region title row: name, progress bar and count share one centre line (y = -112)
+            UIKit.Text(left.transform, coast.name, Anchor.TopLeft, new Vector2(34, -112), new Vector2(330, 40), 28, Theme.Navy, true, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
+            UIKit.Bar(left.transform, Anchor.TopRight, new Vector2(-104, -112), new Vector2(120, 12), got / 6f, Theme.RegionColor[region]).transform.parent.GetComponent<RectTransform>().Pivot(1, .5f);
+            UIKit.Text(left.transform, got + " / 6", Anchor.TopRight, new Vector2(-32, -112), new Vector2(66, 36), 24, Theme.Navy, true, TextAlignmentOptions.MidlineRight).Pivot(1, .5f);
 
             for (int i = 0; i < 6; i++)
             {

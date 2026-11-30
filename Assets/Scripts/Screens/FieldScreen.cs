@@ -72,7 +72,7 @@ namespace Getbeol
             BuildHud();
             if (!G.Journal.introduced)
                 Dialogs.Message("첫 탐험", "아래 <b>관찰 단서</b>를 읽고 단서에 맞는 생물을 찾아 눌러 보세요.\n그림을 끌어 움직이고, 휠이나 두 손가락으로 확대할 수 있어요.", "탐험 시작",
-                    () => { G.Journal.introduced = true; G.SaveJournal(); });
+                    () => { G.Journal.introduced = true; G.SaveJournal(); }, "compass", "greet");
         }
 
         // ------------------------------------------------------------------ HUD
@@ -102,17 +102,17 @@ namespace Getbeol
             UIKit.Round(Safe, "fit", Skin.Navy, Anchor.Right, new Vector2(-24, -52), 50, () => scene.SetView(1, Vector2.zero), "전체").Pivot(1, .5f);
 
             // bottom tray: clue + specimen slots + hint
-            var tray = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 10), new Vector2(640, 126)).Pivot(.5f, 0);
+            var tray = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 10), new Vector2(640, 136)).Pivot(.5f, 0);
             trayRoot = tray.rectTransform;
-            clueLabel = UIKit.Text(tray.transform, "관찰 단서", Anchor.TopLeft, new Vector2(30, -16), new Vector2(120, 24), 15, Theme.Green);
-            clueText = UIKit.Text(tray.transform, "", Anchor.TopLeft, new Vector2(30, -36), new Vector2(480, 30), 21, Theme.Navy, true);
+            clueLabel = UIKit.Text(tray.transform, "관찰 단서", Anchor.TopLeft, new Vector2(30, -26), new Vector2(200, 22), 13, Theme.Green, false, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
+            clueText = UIKit.Text(tray.transform, "", Anchor.TopLeft, new Vector2(30, -50), new Vector2(480, 30), 20, Theme.Navy, true, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
             clueText.textWrappingMode = TextWrappingModes.NoWrap; clueText.enableAutoSizing = true; clueText.fontSizeMin = 15; clueText.fontSizeMax = 21;
             int n = Stage.creatures.Length;
             slotRings = new Image[n]; slotArts = new Image[n]; slotChecks = new Image[n];
             for (int i = 0; i < n; i++)
             {
                 int k = i;
-                var slot = UIKit.Img(tray.transform, "slot", Anchor.BottomLeft, new Vector2(26 + i * 64, 12), new Vector2(58, 58)).Pivot(0, 0);
+                var slot = UIKit.Img(tray.transform, "slot", Anchor.BottomLeft, new Vector2(26 + i * 64, 10), new Vector2(58, 58)).Pivot(0, 0);
                 slot.raycastTarget = true;
                 var b = slot.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; slot.gameObject.AddComponent<ButtonFeel>();
                 b.onClick.AddListener(() => SlotPressed(k));
@@ -122,9 +122,9 @@ namespace Getbeol
                 UIKit.Img(slotChecks[i].transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(14, 14), Color.white);
             }
             hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-22, 12), 72, UseHint).Pivot(1, 0);
-            var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(6, 6), new Vector2(28, 28), Theme.Coral);
-            hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 16, Color.white, true, TextAlignmentOptions.Center);
-            UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-16, -12), new Vector2(84, 18), 13, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 1);
+            var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Coral);
+            hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 15, Color.white, true, TextAlignmentOptions.Midline);
+            UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-18, -26), new Vector2(84, 22), 13, Theme.Muted, false, TextAlignmentOptions.Midline).Pivot(1, .5f);
             Tween.Slide(trayRoot, new Vector2(0, -160), .5f, .2f);
             RefreshHud();
         }
@@ -165,7 +165,7 @@ namespace Getbeol
 
         void LeaveToMap()
         {
-            Dialogs.Choice("지도로 돌아갈까요?", "발견한 생물은 도감에 그대로 남아요.\n이번 탐험의 시간 기록은 종료됩니다.", "계속 탐험", null, "지도로", () => G.Show(new MapScreen()));
+            Dialogs.Choice("지도로 돌아갈까요?", "발견한 생물은 도감에 그대로 남아요.\n이번 탐험의 시간 기록은 종료됩니다.", "계속 탐험", null, "지도로", () => G.Show(new MapScreen()), "ocean", "curious");
         }
 
         public override void ModalChanged(bool open) { paused = open; tracking = false; }
@@ -196,7 +196,7 @@ namespace Getbeol
         void OnTimeout()
         {
             Dialogs.Choice("물때가 바뀌었어요", "정해진 탐험 시간이 끝났어요. 실패가 아니에요!\n이제 시간 제한 없이 남은 생물을 찾아볼 수 있어요.",
-                "계속 찾기", null, "남은 위치 보기", () => { reveal = true; scene.SetView(1, Vector2.zero); }, "ocean");
+                "계속 찾기", null, "남은 위치 보기", () => { reveal = true; scene.SetView(1, Vector2.zero); }, "ocean", "cheer");
         }
 
         void Animate(bool still)
@@ -363,7 +363,7 @@ namespace Getbeol
             lastProgress = run.Elapsed; helperUntil = run.Elapsed + 8;
             string tip = Tip(G.Species[Stage.creatures[run.Selected].id].motion) + (run.HintsLeft > 0 ? "\n그래도 어려우면 돋보기 힌트를 눌러 봐." : "");
             helper = UIKit.Node(Safe, "Guide", Anchor.BottomLeft, new Vector2(14, 146), new Vector2(520, 120)).Pivot(0, 0);
-            UIKit.Img(helper, "Art/mascot", Anchor.BottomLeft, Vector2.zero, new Vector2(140, 94), null, true).Pivot(0, 0);
+            UIKit.Mascot(helper, "point", Anchor.BottomLeft, new Vector2(0, -6), 128).Pivot(0, 0);
             var bubble = UIKit.Panel(helper, Panel.Card, Anchor.BottomLeft, new Vector2(128, 36), new Vector2(380, 80)).Pivot(0, 0);
             var t = UIKit.Text(bubble.transform, tip, Anchor.Fill, default, default, 15, Theme.Navy, false, TextAlignmentOptions.Center);
             t.rectTransform.offsetMin = new Vector2(16, 8); t.rectTransform.offsetMax = new Vector2(-16, -8);

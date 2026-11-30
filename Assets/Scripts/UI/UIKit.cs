@@ -21,6 +21,15 @@ namespace Getbeol
         /// <summary>Small screens (phones in landscape): small text is enlarged so it stays readable.</summary>
         public static bool Compact;
         public static float Readable(float size) => Compact && size < 18 ? Mathf.Min(18, size * 1.2f) : size;
+
+        /// <summary>The game's type scale. Every text size snaps to the nearest step so screens share one hierarchy.</summary>
+        public static readonly float[] TypeScale = { 12, 13, 15, 17, 20, 24, 28, 34, 40, 44, 56, 64, 76, 84 };
+        public static float Snap(float size)
+        {
+            float best = TypeScale[0];
+            foreach (var s in TypeScale) if (Mathf.Abs(s - size) < Mathf.Abs(best - size)) best = s;
+            return best;
+        }
         public static Action Click;   // played by every button
 
         public static Sprite Sprite(string key)
@@ -95,7 +104,7 @@ namespace Getbeol
             var t = Node(parent, "Text", a, pos, size).gameObject.AddComponent<TextMeshProUGUI>();
             t.font = display ? Theme.Display : Theme.Body;
             if (preset) t.fontSharedMaterial = preset;
-            t.fontSize = Readable(fontSize); t.color = color; t.alignment = align; t.raycastTarget = false;
+            t.fontSize = Readable(Snap(fontSize)); t.color = color; t.alignment = align; t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Overflow;
             t.lineSpacing = display ? 0 : 8; t.richText = true; t.text = text;
             return t;
@@ -122,7 +131,8 @@ namespace Getbeol
             var fg = skins[skin].text;
             var content = Node(bg.transform, "Content", Anchor.Fill);
             content.offsetMax = new Vector2(0, lift);
-            var label3 = Text(content, label, Anchor.Fill, default, default, fontSize, fg, display, TextAlignmentOptions.Center);
+            // Midline centres the rendered glyphs, not the font's line box, so Korean labels sit optically centred
+            var label3 = Text(content, label, Anchor.Fill, default, default, fontSize, fg, display, TextAlignmentOptions.Midline);
             label3.textWrappingMode = TextWrappingModes.NoWrap;
             if (!string.IsNullOrEmpty(icon))
             {
@@ -154,7 +164,7 @@ namespace Getbeol
             {
                 // caption on a small dark pill so it stays legible over bright sky or map
                 var tag = Sliced(bg.transform, "bar", Anchor.Bottom, new Vector2(0, -26), new Vector2(d, 22), new Color(.1f, .2f, .25f, .72f), 22f / 24f);
-                var t = Text(tag.transform, caption, Anchor.Fill, default, default, 13, Theme.Ivory, false, TextAlignmentOptions.Center);
+                var t = Text(tag.transform, caption, Anchor.Fill, default, default, 13, Theme.Ivory, false, TextAlignmentOptions.Midline);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
                 t.ForceMeshUpdate();
                 tag.rectTransform.sizeDelta = new Vector2(Mathf.Max(d * .8f, t.preferredWidth + 18), 22);
@@ -171,7 +181,7 @@ namespace Getbeol
             h = Mathf.Clamp(h, 74, 116);
             var img = Img(parent, "ribbon_" + color, a, pos, new Vector2(width, h));
             img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 264f / h;
-            var t = Text(img.transform, text, Anchor.Fill, default, default, fontSize, Color.white, true, TextAlignmentOptions.Center, Theme.DisplayShadow);
+            var t = Text(img.transform, text, Anchor.Fill, default, default, fontSize, Color.white, true, TextAlignmentOptions.Midline, Theme.DisplayShadow);
             t.rectTransform.offsetMin = new Vector2(width * .14f, h * .26f); t.rectTransform.offsetMax = new Vector2(-width * .14f, -h * .06f);
             t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMax = fontSize; t.fontSizeMin = 18;
             return img.rectTransform;
@@ -198,6 +208,16 @@ namespace Getbeol
             back.rectTransform.sizeDelta = new Vector2(w, height);
             if (icon != null) Img(back.transform, "i_" + icon, Anchor.Left, new Vector2(12 + height * .25f, 0), new Vector2(height * .56f, height * .56f), fg).rectTransform.pivot = new Vector2(.5f, .5f);
             return back.rectTransform;
+        }
+
+        /// <summary>Otter mascot pose (Resources/Mascot) at a given height, keeping the sprite's aspect ratio.</summary>
+        public static Image Mascot(Transform parent, string pose, Anchor a, Vector2 pos, float height)
+        {
+            var sp = Sprite("Mascot/" + pose);
+            float w = sp ? height * sp.rect.width / sp.rect.height : height;
+            var img = Img(parent, "Mascot/" + pose, a, pos, new Vector2(w, height), null, true);
+            img.name = "Otter " + pose;
+            return img;
         }
 
         public static Image Shade(Transform parent, float alpha = .62f)

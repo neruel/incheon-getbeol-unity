@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Import rules for every game texture: sprites, 9-slice borders for the UI kit, web compression.</summary>
 public sealed class CoastImport : AssetPostprocessor
 {
-    static readonly string[] Roots = { "Assets/Resources/Art/", "Assets/Resources/Creatures/", "Assets/Resources/Kit/", "Assets/Resources/Scene/" };
+    static readonly string[] Roots = { "Assets/Resources/Art/", "Assets/Resources/Creatures/", "Assets/Resources/Kit/", "Assets/Resources/Scene/", "Assets/Resources/Mascot/" };
 
     void OnPreprocessTexture()
     {

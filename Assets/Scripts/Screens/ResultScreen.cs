@@ -78,7 +78,7 @@ namespace Getbeol
             UIKit.Text(Safe, "실제 갯벌에서는 물때를 먼저 확인하고, 생물은 잡지 말고 눈으로만 관찰해요.", Anchor.Bottom, new Vector2(40, 12), new Vector2(900, 26), 15,
                 Theme.Ivory, false, TextAlignmentOptions.Center, Theme.BodyShadow);
 
-            mascot = UIKit.Img(Safe, "Art/mascot", Anchor.BottomLeft, new Vector2(10, 70), new Vector2(210, 142), null, true).rectTransform;
+            mascot = UIKit.Mascot(Safe, "success", Anchor.BottomLeft, new Vector2(40, 70), 230).Pivot(0, 0).rectTransform;
             // explorer rank: always shown under the badge, celebrated when this expedition raised it
             int rankNow = ExplorerRank.Index(G.Journal);
             bool rankUp = rankBefore >= 0 && rankNow > rankBefore;
@@ -100,7 +100,7 @@ namespace Getbeol
         {
             t += dt;
             scene.Drift(dt, G.Journal.still, .6f);
-            if (!G.Journal.still) mascot.anchoredPosition = new Vector2(10, 70 + Mathf.Abs(Mathf.Sin(t * 3f)) * 12);
+            if (!G.Journal.still) mascot.anchoredPosition = new Vector2(40, 70 + Mathf.Abs(Mathf.Sin(t * 3f)) * 12);
         }
     }
 }

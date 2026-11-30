@@ -36,6 +36,7 @@ namespace Getbeol
 
             // overall progress
             int total = G.Journal.found.Count;
+            UIKit.Mascot(Safe, "walk2", Anchor.BottomLeft, new Vector2(300, 60), 112).Pivot(0, 0);
             var card = UIKit.Panel(Safe, Panel.Glass, Anchor.BottomLeft, new Vector2(22, 22), new Vector2(330, 76));
             card.rectTransform.pivot = Vector2.zero;
             UIKit.Img(card.transform, "i_book", Anchor.Left, new Vector2(40, 0), new Vector2(34, 34), Theme.Gold);
@@ -62,11 +63,11 @@ namespace Getbeol
             var card = UIKit.Panel(holder, Panel.Card, Anchor.Center, cardPos, new Vector2(272, 118));
             var button = card.gameObject.AddComponent<Button>(); card.gameObject.AddComponent<ButtonFeel>();
             button.onClick.AddListener(() => Brief(i));
-            UIKit.Sliced(card.transform, "bar", Anchor.TopLeft, new Vector2(16, -14), new Vector2(54, 22), color, .92f).rectTransform.pivot = new Vector2(0, 1);
-            UIKit.Text(card.transform, "0" + (i + 1), Anchor.TopLeft, new Vector2(16, -14), new Vector2(54, 22), 14, Color.white, false, TextAlignmentOptions.Center)
-                .rectTransform.pivot = new Vector2(0, 1);
-            UIKit.Text(card.transform, Theme.RegionShort[i], Anchor.TopLeft, new Vector2(78, -6), new Vector2(180, 36), 28, Theme.Navy, true).rectTransform.pivot = new Vector2(0, 1);
-            UIKit.Text(card.transform, Theme.RegionTheme[i], Anchor.TopLeft, new Vector2(18, -44), new Vector2(240, 24), 15, Theme.Muted).rectTransform.pivot = new Vector2(0, 1);
+            // header row: number chip and region name centred on the same line (y = -32)
+            UIKit.Sliced(card.transform, "bar", Anchor.TopLeft, new Vector2(18, -32), new Vector2(46, 24), color, 1f).Pivot(0, .5f);
+            UIKit.Text(card.transform, "0" + (i + 1), Anchor.TopLeft, new Vector2(18, -32), new Vector2(46, 24), 13, Color.white, true, TextAlignmentOptions.Midline).Pivot(0, .5f);
+            UIKit.Text(card.transform, Theme.RegionShort[i], Anchor.TopLeft, new Vector2(74, -32), new Vector2(180, 40), 28, Theme.Navy, true, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
+            UIKit.Text(card.transform, Theme.RegionTheme[i], Anchor.TopLeft, new Vector2(18, -54), new Vector2(240, 22), 15, Theme.Muted).Pivot(0, 1);
             UIKit.Bar(card.transform, Anchor.BottomLeft, new Vector2(18, 22), new Vector2(116, 12), found / 6f, color);
             UIKit.Text(card.transform, found + "/6", Anchor.BottomLeft, new Vector2(142, 14), new Vector2(50, 26), 16, Theme.Ink).rectTransform.pivot = Vector2.zero;
             for (int s = 0; s < 3; s++)

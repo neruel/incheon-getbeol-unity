@@ -86,6 +86,9 @@ namespace Getbeol
                 Vector2.zero, new Vector2(230, 64), close, 26).Pivot(1, .5f);
 
             UIKit.Ribbon(panel, ribbonText, ribbonColor, Anchor.Top, new Vector2(0, 58), 520, 36);
+            // the otter peeks over the top-left corner: magnifier for a new find, a smile for an old friend
+            var otter = UIKit.Mascot(panel, first ? "discover" : "smile", Anchor.TopLeft, new Vector2(-34, 74), 136).Pivot(0, 1);
+            Tween.Pop(otter.transform, .5f, .35f, .4f);
             Tween.Pop(panel, .45f, 0, .82f);
             glow.transform.localScale = Vector3.one;
             disc.raycastTarget = false;
