@@ -23,7 +23,10 @@ namespace Getbeol
         public bool ModalOpen => modal;
         public RectTransform Canvas { get; private set; }
 
-        RectTransform screenLayer, modalLayer, modal;
+        RectTransform screenLayer, modalLayer, modal, curtainLayer, curtain;
+        GameScreen pending;
+        /// <summary>Tide-wave wipe between screens (off for reduced motion and for automated QA).</summary>
+        public static bool Transitions = true;
         AudioSource music, ambience, sfx;
         /// <summary>What Esc / Android back does while a modal is open (defaults to closing it).</summary>
         public System.Action ModalEscape;
@@ -54,6 +57,7 @@ namespace Getbeol
             Canvas = (RectTransform)canvas.transform;
             screenLayer = UIKit.Node(Canvas, "Screens");
             modalLayer = UIKit.Node(Canvas, "Modals");
+            curtainLayer = UIKit.Node(Canvas, "Transition");
             if (!FindAnyObjectByType<EventSystem>())
                 new GameObject("Event System", typeof(EventSystem), typeof(StandaloneInputModule));
 
@@ -90,7 +94,40 @@ namespace Getbeol
         }
 
         /// <summary>Replaces the current screen with a short fade.</summary>
+        /// <summary>
+        /// Moves to another screen. With transitions on, a tide wave sweeps in from the left, the screen is swapped
+        /// while covered, and the wave rolls on to the right. A second request during the sweep replaces the first.
+        /// </summary>
         public void Show(GameScreen next)
+        {
+            if (!Transitions || Tween.Reduced || Current == null) { ShowNow(next); return; }
+            if (curtain) { pending = next; return; }
+            pending = next;
+            float w = Canvas.rect.width, edge = 220;
+            curtain = UIKit.Node(curtainLayer, "Tide wipe", Anchor.Left, Vector2.zero, new Vector2(w + edge * 2, Canvas.rect.height + 40)).Pivot(0, .5f);
+            var band = UIKit.Img(curtain, "white", Anchor.Fill, default, default, Theme.Ocean);
+            band.raycastTarget = true;   // swallow taps while the screen changes
+            band.rectTransform.offsetMin = new Vector2(edge - 2, 0); band.rectTransform.offsetMax = new Vector2(-edge + 2, 0);
+            UIKit.Img(curtain, "Kit/wave_edge", Anchor.Right, Vector2.zero, new Vector2(edge, Canvas.rect.height + 40)).Pivot(1, .5f);
+            var trail = UIKit.Img(curtain, "Kit/wave_edge", Anchor.Left, Vector2.zero, new Vector2(edge, Canvas.rect.height + 40)).Pivot(0, .5f);
+            trail.rectTransform.localScale = new Vector3(-1, 1, 1); trail.rectTransform.pivot = new Vector2(1, .5f);
+            var c = curtain;
+            float from = -(w + edge * 2), cover = -edge, to = w;
+            Sound("page", .6f);
+            Tween.Run(c, .3f, k => c.anchoredPosition = new Vector2(Mathf.LerpUnclamped(from, cover, k), 0), Tween.InOut, 0, () =>
+            {
+                var target = pending; pending = null;
+                if (target != null) ShowNow(target);
+                Tween.Run(c, .36f, k => c.anchoredPosition = new Vector2(Mathf.LerpUnclamped(cover, to, k), 0), Tween.InOut, .04f, () =>
+                {
+                    if (c) Destroy(c.gameObject);
+                    curtain = null;
+                    if (pending != null) { var again = pending; pending = null; Show(again); }
+                });
+            });
+        }
+
+        void ShowNow(GameScreen next)
         {
             CloseModal();
             Current?.Exit();

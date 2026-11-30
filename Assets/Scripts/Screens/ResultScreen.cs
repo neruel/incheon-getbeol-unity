@@ -53,8 +53,22 @@ namespace Getbeol
             UIKit.Img(p, "white", Anchor.TopRight, new Vector2(-290, -40), new Vector2(2, 210), Theme.Line).Pivot(1, 1);
             // badge
             var badge = UIKit.Img(p, "badge_" + stage.id, Anchor.TopRight, new Vector2(-70, -40), new Vector2(150, 150)).Pivot(1, 1);
-            Tween.Pop(badge.transform, .6f, .8f, .2f);
-            badge.gameObject.AddComponent<Breathe>().amount = .02f;
+            // the badge lands like a rubber stamp: drops in big and tilted, thumps down, the panel jolts
+            var bt = badge.rectTransform; var panelRt = panel.rectTransform;
+            Tween.Run(bt, .42f, k =>
+            {
+                float s = Mathf.LerpUnclamped(1.9f, 1f, k);
+                bt.localScale = new Vector3(s, s, 1); bt.localRotation = Quaternion.Euler(0, 0, Mathf.LerpUnclamped(16, 0, k));
+                badge.color = new Color(1, 1, 1, Mathf.Clamp01(k * 2.5f));
+            }, Tween.OutBack, .9f, () =>
+            {
+                G.Sound("found", .5f);
+                var home = panelRt.anchoredPosition;
+                Tween.Run(panelRt, .22f, k => panelRt.anchoredPosition = home + new Vector2(0, Mathf.Sin(k * Mathf.PI * 3) * 5 * (1 - k)), Tween.Linear, 0,
+                    () => { if (panelRt) panelRt.anchoredPosition = home; });
+                Burst.Play(p, new Vector2(275, 75), 12, Theme.Gold, 120);
+                if (bt) bt.gameObject.AddComponent<Breathe>().amount = .02f;
+            });
             UIKit.Text(p, Theme.RegionShort[region] + " 탐험 배지", Anchor.TopRight, new Vector2(-40, -196), new Vector2(210, 30), 19, Theme.Navy, true, TextAlignmentOptions.Center).Pivot(1, 1);
             UIKit.Text(p, Theme.RegionTheme[region], Anchor.TopRight, new Vector2(-40, -222), new Vector2(210, 24), 14, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 1);
             // creature strip

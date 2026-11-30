@@ -20,6 +20,7 @@ namespace Getbeol
         TextMeshProUGUI clock, foundText, clueText, clueLabel;
         Button hintButton;
         TextMeshProUGUI hintCount;
+        GameObject hintBadge, hintLock;
         Image[] slotRings, slotArts, slotChecks;
         float hintUntil, time, lastProgress, helperUntil;
         bool reveal, paused, celebrating;
@@ -124,6 +125,11 @@ namespace Getbeol
             hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-22, 12), 72, UseHint).Pivot(1, 0);
             var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Coral);
             hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 15, Color.white, true, TextAlignmentOptions.Midline);
+            hintBadge = badge.gameObject;
+            // out of hints: a padlock replaces the count so the state reads without relying on colour
+            var lockDisc = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Navy);
+            UIKit.Img(lockDisc.transform, "i_lock", Anchor.Center, Vector2.zero, new Vector2(14, 14), Theme.Ivory);
+            hintLock = lockDisc.gameObject;
             UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-18, -26), new Vector2(84, 22), 13, Theme.Muted, false, TextAlignmentOptions.Midline).Pivot(1, .5f);
             Tween.Slide(trayRoot, new Vector2(0, -160), .5f, .2f);
             RefreshHud();
@@ -143,6 +149,8 @@ namespace Getbeol
             clueText.text = run.Complete ? "모든 생물을 찾았어요!" : c.hint;
             clueLabel.text = "관찰 단서  " + (run.Selected + 1) + " / " + run.Total;
             hintCount.text = run.HintsLeft.ToString();
+            hintBadge.SetActive(run.HintsLeft > 0);
+            hintLock.SetActive(run.HintsLeft == 0);
             hintButton.interactable = run.HintsLeft > 0 && !run.Complete;
         }
 

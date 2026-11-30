@@ -14,7 +14,7 @@ namespace Getbeol
         void Start()
         {
             enabledForSession = Application.isEditor || (Application.absoluteURL ?? "").Contains("qa=1");
-            if (enabledForSession) Debug.Log("GETBEOL_QA_READY");
+            if (enabledForSession) { GameRoot.Transitions = false; Debug.Log("GETBEOL_QA_READY"); }
         }
 
         public void QA(string command)

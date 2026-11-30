@@ -277,6 +277,13 @@ svg("logo", 1200, 470, f"""
 <text x="600" y="400" text-anchor="middle" style="font-family:Pret;font-size:27px;letter-spacing:4px" fill="#FFF3DB">INCHEON GETBEOL EXPLORER</text></g>
 """)
 
+# leading edge of the tide-wave screen transition (solid ocean on the left, foamy wave crest on the right)
+_crest = "M0 0 H64 " + " ".join(f"C {108 if k % 2 == 0 else 28} {k * 64 + 22} {108 if k % 2 == 0 else 28} {k * 64 + 42} 64 {(k + 1) * 64}" for k in range(8)) + " H0 Z"
+svg("wave_edge", 128, 512, f"""<defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{OCEAN}"/><stop offset="1" stop-color="{shade(OCEAN, .18)}"/></linearGradient></defs>
+<path d="{_crest}" fill="url(#w)"/>
+<path d="{_crest.replace(' H0 Z', '').replace('M0 0 H64 ', 'M64 0 ')}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>
+<path d="{_crest.replace(' H0 Z', '').replace('M0 0 H64 ', 'M64 0 ')}" fill="none" stroke="{SKY}" stroke-opacity=".9" stroke-width="3" transform="translate(-12,0)"/>""")
+
 # a soft cloud for the drifting sky layer
 svg("cloud", 420, 170, """<defs><filter id="b"><feGaussianBlur stdDeviation="5"/></filter>
 <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCEBF2"/></linearGradient></defs>
@@ -295,6 +302,8 @@ def main():
         browser = p.chromium.launch(channel="msedge")
         page = browser.new_page(device_scale_factor=1)
         for name, (w, h, body) in ITEMS.items():
+            if name == "logo":   # the illustrated logo now comes from Tools/mascot/extract.py
+                continue
             html = (f'<html><body style="margin:0;background:transparent">'
                     f'<svg id="sprite" xmlns="http://www.w3.org/2000/svg" width="{w*2}" height="{h*2}" viewBox="0 0 {w} {h}">{body}</svg></body></html>')
             tmp = OUT.parent.parent.parent / "Temp" / "ui_kit.html"
