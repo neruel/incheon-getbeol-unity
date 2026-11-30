@@ -20,13 +20,18 @@ namespace Getbeol
         const string Key = "getbeol.explorer.progress.v2";
         public int version = 2;
         public List<string> found = new List<string>();
+        public List<string> seen = new List<string>();
         public List<Record> records = new List<Record>();
         public bool music = true, sound = true, still, introduced;
         public static Journal Read()
         {
             try {
                 var data = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(Key, "{}"));
-                if (data != null && data.version == 2 && data.found != null && data.records != null) return data;
+                if (data != null && data.version == 2 && data.found != null && data.records != null)
+                {
+                    if (data.seen == null) data.seen = new List<string>();
+                    return data;
+                }
             } catch (Exception e) { Debug.LogWarning(e.Message); }
             return new Journal();
         }
@@ -35,6 +40,12 @@ namespace Getbeol
         {
             if (found.Contains(id)) return false;
             found.Add(id); Save(); return true;
+        }
+        public bool MarkSeen(string id)
+        {
+            if (seen.Contains(id)) return false;
+            seen.Add(id);
+            return true;
         }
         public Record Best(string id) => records.Find(r => r.id == id);
         public void Finish(string id, int stars, int seconds)

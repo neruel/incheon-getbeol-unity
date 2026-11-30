@@ -27,6 +27,7 @@ namespace Getbeol
     /// </summary>
     public static class JournalBook
     {
+        private static bool auditingOverflow;
         static GameRoot G => GameRoot.I;
 
         public static void Build(RectTransform parent, int region, Action close)
@@ -39,7 +40,6 @@ namespace Getbeol
 
         static void Draw(RectTransform host, int region, int index, Action close, bool animate)
         {
-            if (!animate) G.Sound("page", .7f);
             UIKit.Clear(host);
             int total = G.Journal.found.Count;
 
@@ -82,6 +82,7 @@ namespace Getbeol
             UIKit.Bar(left.transform, Anchor.TopRight, new Vector2(-104, -112), new Vector2(120, 12), got / 6f, Theme.RegionColor[region]).transform.parent.GetComponent<RectTransform>().Pivot(1, .5f);
             UIKit.Text(left.transform, got + " / 6", Anchor.TopRight, new Vector2(-32, -112), new Vector2(66, 36), 24, Theme.Navy, true, TextAlignmentOptions.MidlineRight).Pivot(1, .5f);
 
+            int stampCount = 0;
             for (int i = 0; i < 6; i++)
             {
                 int k = i;
@@ -102,8 +103,30 @@ namespace Getbeol
                     var check = UIKit.Img(frame.transform, "disc", Anchor.TopRight, new Vector2(-8, -8), new Vector2(24, 24), Theme.Green).Pivot(1, 1);
                     UIKit.Img(check.transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(15, 15), Color.white);
                 }
+                if (!auditingOverflow && known && G.Journal.MarkSeen(id))
+                {
+                    var stamp = UIKit.Sliced(frame.transform, "bar", Anchor.Center, new Vector2(18, 8), new Vector2(96, 40),
+                        Theme.Alpha(Theme.Coral, .92f), 40f / 24f).rectTransform;
+                    UIKit.Text(stamp, "발견!", Anchor.Fill, default, default, 22, Color.white, true, TextAlignmentOptions.Midline);
+                    stamp.gameObject.SetActive(false);
+                    bool firstStamp = stampCount == 0;
+                    Tween.Run(stamp, .24f, progress =>
+                    {
+                        float scale = Mathf.LerpUnclamped(1.6f, 1f, progress);
+                        stamp.localScale = new Vector3(scale, scale, 1);
+                        stamp.localRotation = Quaternion.Euler(0, 0, Mathf.LerpUnclamped(-22f, -14f, progress));
+                        if (progress > 0 && !stamp.gameObject.activeSelf)
+                        {
+                            stamp.gameObject.SetActive(true);
+                            if (firstStamp) G.Sound("page", .8f);
+                        }
+                    }, Tween.OutBack, .25f + .12f * stampCount);
+                    stampCount++;
+                }
                 if (animate) Tween.Pop(frame.transform, .35f, .05f * i, .85f);
             }
+            if (stampCount > 0) G.SaveJournal();
+            else if (!animate) G.Sound("page", .7f);
 
             // right page: specimen — header (medal + identity), then a two-column fact table
             var entry = G.Species[coast.creatures[index].id];
@@ -172,13 +195,21 @@ namespace Getbeol
         {
             var host = UIKit.Node(parent, "Audit");
             var bad = new System.Collections.Generic.List<string>();
-            for (int r = 0; r < 3; r++)
-                for (int i = 0; i < 6; i++)
-                {
-                    LowestY = 0; Draw(host, r, i, () => { }, false);
-                    if (LowestY < -476) bad.Add(G.Catalog.stages[r].creatures[i].id + "(" + Mathf.RoundToInt(LowestY) + ")");
-                }
-            UnityEngine.Object.Destroy(host.gameObject);
+            auditingOverflow = true;
+            try
+            {
+                for (int r = 0; r < 3; r++)
+                    for (int i = 0; i < 6; i++)
+                    {
+                        LowestY = 0; Draw(host, r, i, () => { }, false);
+                        if (LowestY < -476) bad.Add(G.Catalog.stages[r].creatures[i].id + "(" + Mathf.RoundToInt(LowestY) + ")");
+                    }
+            }
+            finally
+            {
+                auditingOverflow = false;
+                UnityEngine.Object.Destroy(host.gameObject);
+            }
             return string.Join(",", bad);
         }
 

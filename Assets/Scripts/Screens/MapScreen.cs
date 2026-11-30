@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -32,6 +33,7 @@ namespace Getbeol
             UIKit.Round(Safe, "gear", Skin.Navy, Anchor.TopRight, new Vector2(-104, -20), 58, () => Dialogs.Settings(), "설정").Pivot(1, 1);
             UIKit.Round(Safe, "book", Skin.Ivory, Anchor.TopRight, new Vector2(-184, -20), 58, () => G.Show(new JournalScreen(-1, () => G.Show(new MapScreen()))), "생태 도감").Pivot(1, 1);
 
+            Route(map.rectTransform);
             for (int i = 0; i < 3; i++) Marker(map.rectTransform, i);
 
             // overall progress
@@ -47,11 +49,86 @@ namespace Getbeol
             UIKit.Pill(Safe, "밀물과 썰물 실험", "tide", Skin.Ocean, Anchor.BottomRight, new Vector2(-22, 22), new Vector2(290, 72), () => G.Show(new TideScreen()), 24).Pivot(1, 0);
         }
 
+        static Vector2 PinFrac(int i) => new Vector2(Pins[i].x / 100f, 1f - Pins[i].y / 100f);
+
+        static Vector2 QuadBezier(Vector2 a, Vector2 c, Vector2 b, float t)
+        {
+            float u = 1f - t;
+            return u * u * a + 2f * u * t * c + t * t * b;
+        }
+
+        void Route(RectTransform map)
+        {
+            var route = UIKit.Node(map, "Route");
+            var mapSize = map.sizeDelta;
+            var dots = new List<(Vector2 uv, Color color)>();
+            const int samples = 64;
+            const float spacing = 22f;
+            const float margin = 20f;
+
+            for (int s = 0; s < 2; s++)
+            {
+                var a = Vector2.Scale(PinFrac(s), mapSize);
+                var b = Vector2.Scale(PinFrac(s + 1), mapSize);
+                var delta = b - a;
+                float len = delta.magnitude;
+                if (len < 1f) continue;
+
+                float side = s % 2 == 0 ? 1f : -1f;
+                var perp = new Vector2(-delta.y, delta.x) / len;
+                var ctrl = (a + b) * .5f + perp * (len * .18f * side);
+
+                var pts = new Vector2[samples + 1];
+                var arc = new float[samples + 1];
+                pts[0] = a;
+                for (int k = 1; k <= samples; k++)
+                {
+                    pts[k] = QuadBezier(a, ctrl, b, k / (float)samples);
+                    arc[k] = arc[k - 1] + Vector2.Distance(pts[k - 1], pts[k]);
+                }
+
+                float totalLen = arc[samples];
+                float usable = totalLen - margin * 2f;
+                if (usable <= 0f) continue;
+
+                int count = Mathf.Max(1, Mathf.RoundToInt(usable / spacing));
+                float step = usable / count;
+                var color = G.Journal.Best(G.Catalog.stages[s + 1].id) != null ? Theme.Gold : Theme.Ivory;
+
+                int j = 1;
+                for (int k = 0; k <= count; k++)
+                {
+                    float target = margin + k * step;
+                    while (j < samples && arc[j] < target) j++;
+                    float segLen = arc[j] - arc[j - 1];
+                    float frac = segLen > 0f ? (target - arc[j - 1]) / segLen : 0f;
+                    var pos = Vector2.Lerp(pts[j - 1], pts[j], frac);
+                    dots.Add((new Vector2(pos.x / mapSize.x, pos.y / mapSize.y), color));
+                }
+            }
+
+            float delayStep = dots.Count > 1 ? Mathf.Min(.02f, .85f / dots.Count) : 0f;
+            for (int k = 0; k < dots.Count; k++)
+            {
+                var node = UIKit.Node(route, "Dot", Anchor.Center, Vector2.zero, Vector2.zero);
+                node.anchorMin = node.anchorMax = dots[k].uv;
+                var backColor = Theme.Alpha(Theme.Navy, .35f);
+                var frontColor = Theme.Alpha(dots[k].color, .85f);
+                var back = UIKit.Img(node, "dot", Anchor.Center, Vector2.zero, new Vector2(13, 13), backColor);
+                var front = UIKit.Img(node, "dot", Anchor.Center, Vector2.zero, new Vector2(9, 9), frontColor);
+                Tween.Run(front, .25f, a =>
+                {
+                    var bc = backColor; bc.a *= a; back.color = bc;
+                    var fc = frontColor; fc.a *= a; front.color = fc;
+                }, Tween.OutCubic, k * delayStep);
+            }
+        }
+
         void Marker(RectTransform map, int i)
         {
             var stage = G.Catalog.stages[i];
             var anchor = UIKit.Node(map, stage.id, Anchor.Center, Vector2.zero, Vector2.zero);
-            anchor.anchorMin = anchor.anchorMax = new Vector2(Pins[i].x / 100, 1 - Pins[i].y / 100);
+            anchor.anchorMin = anchor.anchorMax = PinFrac(i);
             pins[i] = anchor;
             var holder = UIKit.Node(anchor, "Holder", Anchor.Center, Vector2.zero, Vector2.zero);
 
@@ -84,6 +161,11 @@ namespace Getbeol
             var pin = UIKit.Img(holder, "mappin", Anchor.Center, new Vector2(0, 34), new Vector2(64, 80));
             pin.raycastTarget = true; pin.gameObject.AddComponent<Button>().onClick.AddListener(() => Brief(i));
             UIKit.Img(pin.transform, "badge_" + stage.id, Anchor.Top, new Vector2(0, -4), new Vector2(50, 50));
+            if (best != null)
+            {
+                var check = UIKit.Img(pin.transform, "disc", Anchor.TopRight, new Vector2(4, 4), new Vector2(24, 24), Theme.Green);
+                UIKit.Img(check.transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(14, 14), Color.white);
+            }
             Tween.Pop(holder, .5f, .15f + i * .12f, .4f);
         }
 

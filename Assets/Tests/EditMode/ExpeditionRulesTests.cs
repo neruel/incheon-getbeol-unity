@@ -42,6 +42,19 @@ namespace Getbeol.Tests
         }
 
         [Test]
+        public void JournalMarksSpeciesSeenOnceAndPersistsIt()
+        {
+            const string id = "specimen";
+            var journal = new Journal();
+            Assert.IsTrue(journal.MarkSeen(id));
+            Assert.IsFalse(journal.MarkSeen(id));
+
+            var loaded = JsonUtility.FromJson<Journal>(JsonUtility.ToJson(journal));
+            CollectionAssert.AreEqual(new[] { id }, loaded.seen);
+            Assert.IsFalse(loaded.MarkSeen(id));
+        }
+
+        [Test]
         public void StarsFollowOriginalRules()
         {
             var stage = catalog.stages[0];
