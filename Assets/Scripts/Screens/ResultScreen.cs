@@ -9,6 +9,7 @@ namespace Getbeol
         readonly int region, stars, hints, rankBefore; readonly float seconds; readonly bool newBest, completedJournal, firstClear;
         CoastScene scene;
         RectTransform mascot;
+        bool postcardSeen;
         float t;
 
         public ResultScreen(int region, int stars, float seconds, int hints, bool newBest, int rankBefore = -1, bool completedJournal = false, bool firstClear = false)
@@ -43,7 +44,7 @@ namespace Getbeol
             var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Center, new Vector2(40, -44), new Vector2(820, 344));
             Tween.Slide(panel.rectTransform, new Vector2(0, -40), .5f, .2f);
             var p = panel.transform;
-            UIKit.Text(p, "FIELD REPORT  ·  " + stage.name, Anchor.TopLeft, new Vector2(40, -26), new Vector2(500, 24), 15, Theme.Green).Pivot(0, 1);
+            UIKit.Text(p, "탐험 보고서  ·  " + stage.name, Anchor.TopLeft, new Vector2(40, -26), new Vector2(500, 24), 15, Theme.Green).Pivot(0, 1);
             Stat(p, "check", "발견한 생물", "6 / 6", -62, Theme.Green);
             Stat(p, "clock", "탐험 시간", Theme.Clock(seconds), -112, Theme.Ocean);
             var best = G.Journal.Best(stage.id);
@@ -91,7 +92,7 @@ namespace Getbeol
             UIKit.Pill(row, "생태 도감", "book", Skin.Ivory, Anchor.Left, new Vector2(424, 0), new Vector2(178, 62),
                 () => G.Show(new JournalScreen(region, () => G.Show(new ResultScreen(region, stars, seconds, hints, false)))), 21).Pivot(0, .5f);
             UIKit.Round(row, "download", Skin.Green, Anchor.Left, new Vector2(648, 6), 58, () => Souvenir.Export(Souvenir.Kind.Badge, null, region), "배지 저장");
-            var postcard = UIKit.Round(row, "camera", Skin.Coral, Anchor.Left, new Vector2(730, 6), 58, () => Dialogs.Postcard(region), "탐사 엽서");
+            var postcard = UIKit.Round(row, "camera", Skin.Coral, Anchor.Left, new Vector2(730, 6), 58, () => { postcardSeen = true; Dialogs.Postcard(region); }, "탐사 엽서");
             UIKit.Round(row, "pin", Skin.Ocean, Anchor.Left, new Vector2(812, 6), 58, () => Dialogs.Visit(region), "현장 안내");
             if (firstClear)
             {
@@ -99,7 +100,7 @@ namespace Getbeol
                 fresh.localRotation = Quaternion.Euler(0, 0, 8);
                 postcard.gameObject.AddComponent<Breathe>().amount = .06f;
                 // the otter's postcard arrives once the badge has landed (the 18/18 rewards panel takes priority)
-                if (!completedJournal) Tween.Run(row, 2.3f, k => { }, Tween.Linear, 0, () => { if (row && !G.ModalOpen) Dialogs.Postcard(region); });
+                if (!completedJournal) Tween.Run(row, 2.3f, k => { }, Tween.Linear, 0, () => { if (row && !G.ModalOpen && !postcardSeen && G.Current == this) { postcardSeen = true; Dialogs.Postcard(region); } });
             }
 
             UIKit.Text(Safe, "실제 갯벌에서는 물때를 먼저 확인하고, 생물은 잡지 말고 눈으로만 관찰해요.", Anchor.Bottom, new Vector2(40, 12), new Vector2(900, 26), 15,

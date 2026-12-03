@@ -90,6 +90,22 @@ namespace Getbeol
         {
             lastSafe = Screen.safeArea; lastSize = new Vector2Int(Screen.width, Screen.height);
             if (Current != null) Fit(Current.Safe);
+            RefreshCompact();
+        }
+
+        /// <summary>Phone layout (bigger small text, finger-sized hit areas) follows the viewport, e.g. after rotating a phone
+        /// that opened the game upright. Screens without play progress are rebuilt at once; others pick it up on the next screen.</summary>
+        void RefreshCompact()
+        {
+            int css = Platform.ViewportCssHeight();
+            if (css <= 0) return;
+            bool compact = css < 520;
+            if (compact == UIKit.Compact) return;
+            UIKit.Compact = compact;
+            Debug.Log("GETBEOL_COMPACT " + (compact ? css.ToString() : "off"));
+            if (curtain || modal) return;
+            if (Current is TitleScreen) ShowNow(new TitleScreen());
+            else if (Current is MapScreen) ShowNow(new MapScreen());
         }
 
         void Fit(RectTransform safe)
@@ -186,7 +202,12 @@ namespace Getbeol
             UIKit.Mascot(t, pose, Anchor.BottomLeft, new Vector2(0, 0), 104).Pivot(0, 0);
             foreach (var g in t.GetComponentsInChildren<UnityEngine.UI.Graphic>()) g.raycastTarget = false;
             Tween.Slide(t, new Vector2(0, -150), .4f);
-            Tween.Run(t, .4f, k => t.anchoredPosition = new Vector2(0, 26 - 150 * k * k), Tween.Linear, 2.4f, () => { if (t) Destroy(t.gameObject); });
+            StartCoroutine(Later(2.6f, () =>
+            {
+                if (!t) return;
+                if (Tween.Reduced) { Destroy(t.gameObject); return; }
+                Tween.Run(t, .4f, k => t.anchoredPosition = new Vector2(0, 26 - 150 * k * k), Tween.Linear, 0, () => { if (t) Destroy(t.gameObject); });
+            }));
         }
 
         public void SaveJournal() { Journal.Save(); Tween.Reduced = Journal.still; }

@@ -56,7 +56,7 @@ namespace Getbeol
             bool high = goal > .5f;
             state.text = auto ? "물때 흐름 보기" : high ? "밀물 — 바닷물이 들어와요" : "썰물 — 갯벌이 드러나요";
             caption.text = high
-                ? "바닷물이 갯골을 따라 먼저 차오른 뒤 펄 전체를 덮어요. 이때 게와 조개는 굴 속에 숨고, 물고기와 새가 먹이를 찾아 들어와요."
+                ? "바닷물이 갯골을 따라 먼저 차오른 뒤 펄 전체를 덮어요. 이때 게와 조개는 굴 속에 숨고, 물고기가 먹이를 찾아 들어와요. 도요새들은 높은 곳에서 쉬어요."
                 : "바닷물이 빠지면 넓은 펄과 갯골이 드러나요. 갯벌 생물은 굴 밖으로 나와 먹이를 먹고, 도요새들이 이때를 노려요.";
             lowButton.image.sprite = UIKit.Sprite(!auto && !high ? "btn_green" : "btn_ivory");
             highButton.image.sprite = UIKit.Sprite(!auto && high ? "btn_ocean" : "btn_ivory");

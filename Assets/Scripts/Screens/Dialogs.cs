@@ -62,7 +62,7 @@ namespace Getbeol
             Row(p, "sound", "효과음", -168, j.sound, v => { j.sound = v; G.SaveJournal(); G.Sound("tap"); });
             Row(p, "motion", "움직임 줄이기", -244, j.still, v => { j.still = v; G.SaveJournal(); });
             UIKit.Pill(p, "기록 초기화", "refresh", Skin.Coral, Anchor.Bottom, new Vector2(-146, 34), new Vector2(240, 62), () =>
-                Confirm("탐험 기록을 지울까요?", "도감, 별점과 최고 기록이 모두 지워집니다.\n소리와 움직임 설정은 그대로 유지돼요.", () =>
+                Confirm("탐험 기록을 지울까요?", "도감, 별점과 최고 기록이 모두 지워져요.\n소리와 움직임 설정은 그대로 유지돼요.", () =>
                 {
                     G.Journal = new Journal { music = j.music, sound = j.sound, still = j.still };
                     G.SaveJournal();
@@ -137,7 +137,7 @@ namespace Getbeol
             UIKit.Text(p, v.tip + "\n" + v.observation, Anchor.TopLeft, new Vector2(48, -204), new Vector2(780, 120), 20, Theme.Ink);
             var safe = UIKit.Panel(p, Panel.Card, Anchor.Bottom, new Vector2(0, 112), new Vector2(784, 74), Theme.Hex("#EAF4EE"));
             UIKit.Img(safe.transform, "i_leaf", Anchor.Left, new Vector2(34, 0), new Vector2(30, 30), Theme.Green);
-            UIKit.Text(safe.transform, "물때를 꼭 확인하고 보호구역 안내를 따르세요. 생물은 잡거나 옮기지 말고 눈으로만 관찰하고, 새가 놀라지 않게 거리를 두어요.",
+            UIKit.Text(safe.transform, "물때를 꼭 확인하고 보호구역 안내를 따라 주세요. 생물은 잡거나 옮기지 말고 눈으로만 관찰하고, 새가 놀라지 않게 거리를 두어요.",
                 Anchor.Left, new Vector2(66, 0), new Vector2(690, 64), 16, Theme.Ink).rectTransform.pivot = new Vector2(0, .5f);
             UIKit.Pill(p, "시설 안내", "link", Skin.Green, Anchor.Bottom, new Vector2(-250, 30), new Vector2(220, 60), () => Platform.OpenUrl(v.visitUrl), 21);
             UIKit.Pill(p, "지도 보기", "map", Skin.Ocean, Anchor.Bottom, new Vector2(0, 30), new Vector2(220, 60),

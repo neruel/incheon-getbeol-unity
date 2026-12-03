@@ -24,6 +24,8 @@ namespace Getbeol
         GameObject hintBadge, hintLock;
         Image[] slotRings, slotArts, slotChecks;
         float hintUntil, time, lastProgress, helperUntil;
+        int hintSlot = -1;
+        bool finished, finishFirstClear, finishNewBest;
         bool reveal, paused, celebrating;
         int celebratingSlot = -1, misses;
         RectTransform helper;
@@ -169,7 +171,7 @@ namespace Getbeol
             if (!run.UseHint()) return;
             G.Sound("hint");
             lastProgress = run.Elapsed; HideHelper();
-            hintUntil = run.Elapsed + 3.2f;
+            hintUntil = run.Elapsed + 3.2f; hintSlot = run.Selected;
             var pos = home[run.Selected];
             if (scene.Zoom > 1.01f) scene.Focus(pos);
             RefreshHud();
@@ -178,7 +180,7 @@ namespace Getbeol
         void LeaveToMap()
         {
             if (celebrating) return;
-            Dialogs.Choice("지도로 돌아갈까요?", "발견한 생물은 도감에 그대로 남아요.\n이번 탐험의 시간 기록은 종료됩니다.", "계속 탐험", null, "지도로", () => G.Show(new MapScreen()), "ocean", "curious");
+            Dialogs.Choice("지도로 돌아갈까요?", "발견한 생물은 도감에 그대로 남아요.\n이번 탐험의 시간 기록은 여기서 끝나요.", "계속 탐험", null, "지도로", () => G.Show(new MapScreen()), "ocean", "curious");
         }
 
         public override void ModalChanged(bool open) { paused = open; tracking = false; }
@@ -229,7 +231,7 @@ namespace Getbeol
                     if (motion == "bob" || motion == "wave" || motion == "sway" || motion == "wriggle") angle += Mathf.Sin(phase) * (motion == "bob" ? 2 : 4);
                 }
                 // burrowers duck into their holes briefly; never while a hint or reveal points at them
-                bool hidden = motion == "burrow" && !still && !reveal && !(i == run.Selected && run.Elapsed < hintUntil) && (time + i) % 8 > 6.9f;
+                bool hidden = motion == "burrow" && !still && !reveal && !(i == hintSlot && run.Elapsed < hintUntil) && (time + i) % 8 > 6.9f;
                 art.gameObject.SetActive(!run.IsFound(i) || i == celebratingSlot);
                 // up close, creatures give themselves away with a small twitch now and then
                 float s = 1;
@@ -245,12 +247,12 @@ namespace Getbeol
                 if (reveal && !run.IsFound(i) && art.childCount < 2)
                     UIKit.Img(art, "ring", Anchor.Center, Vector2.zero, art.sizeDelta * 1.5f, Theme.Gold);
             }
-            bool hint = run.Elapsed < hintUntil && !run.IsFound(run.Selected);
+            bool hint = hintSlot >= 0 && run.Elapsed < hintUntil && !run.IsFound(hintSlot);
             hintRing.gameObject.SetActive(hint);
             if (hint)
             {
-                var s = Stage.creatures[run.Selected];
-                hintRing.anchoredPosition = home[run.Selected];
+                var s = Stage.creatures[hintSlot];
+                hintRing.anchoredPosition = home[hintSlot];
                 float k = 1 + Mathf.Sin(Time.unscaledTime * 6) * .08f;
                 float size = Mathf.Max(90, s.size * CoastScene.W / 100 * 1.8f);
                 hintRing.sizeDelta = new Vector2(size, size) * k;
@@ -400,7 +402,13 @@ namespace Getbeol
             var result = run.Discover(i);
             if (result == Discovery.AlreadyFound) return;
             G.Sound("found"); G.Voice(c.id);
-            hintUntil = 0; misses = 0; lastProgress = run.Elapsed; HideHelper();
+            if (run.Complete && !finished)
+            {   // record the clear right away, so closing or reloading on the last card cannot lose it
+                finished = true;
+                finishFirstClear = G.Journal.Best(G.Catalog.stages[region].id) == null;
+                finishNewBest = run.Finish();
+            }
+            hintUntil = 0; hintSlot = -1; misses = 0; lastProgress = run.Elapsed; HideHelper();
             RefreshHud();
             // the camera glides to the creature, which bounces with a sparkle burst, then the card opens
             celebrating = true; celebratingSlot = i;
@@ -426,11 +434,9 @@ namespace Getbeol
         {
             DiscoveryCard.Show(c, region, result, () =>
             {
-                if (!run.Complete) return;
-                bool firstClear = G.Journal.Best(G.Catalog.stages[region].id) == null;
-                bool newBest = run.Finish();
-                G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, newBest, rankAtStart,
-                    journalAtStart < G.Catalog.creatures.Length && G.Journal.found.Count >= G.Catalog.creatures.Length, firstClear));
+                if (!run.Complete || !finished) return;
+                G.Show(new ResultScreen(region, run.Stars, run.Elapsed, run.HintsUsed, finishNewBest, rankAtStart,
+                    journalAtStart < G.Catalog.creatures.Length && G.Journal.found.Count >= G.Catalog.creatures.Length, finishFirstClear));
             });
         }
     }

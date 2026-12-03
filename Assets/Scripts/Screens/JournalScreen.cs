@@ -139,7 +139,7 @@ namespace Getbeol
             UIKit.Img(medal, "Creatures/" + entry.id, Anchor.Center, Vector2.zero, new Vector2(126, 118), has ? Color.white : Theme.Locked, true);
             if (!has) UIKit.Img(medal, "i_lock", Anchor.Center, Vector2.zero, new Vector2(34, 34), Theme.Alpha(Theme.Ivory, .9f));
 
-            UIKit.Text(page, "SPECIMEN  " + (region * 6 + index + 1).ToString("00") + "  ·  " + entry.category, Anchor.TopLeft, new Vector2(204, -38), new Vector2(350, 22), 14, Theme.Green).Pivot(0, 1);
+            UIKit.Text(page, "생물 표본  " + (region * 6 + index + 1).ToString("00") + "  ·  " + entry.category, Anchor.TopLeft, new Vector2(204, -38), new Vector2(350, 22), 14, Theme.Green).Pivot(0, 1);
             var name = UIKit.Text(page, has ? entry.name : "아직 만나지 못한 생물", Anchor.TopLeft, new Vector2(202, -60), new Vector2(360, 50), has ? 40 : 28, Theme.Navy, true).Pivot(0, 1);
             name.enableAutoSizing = true; name.fontSizeMin = 24; name.fontSizeMax = has ? 40 : 28; name.textWrappingMode = TextWrappingModes.NoWrap;
             if (has)
