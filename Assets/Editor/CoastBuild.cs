@@ -86,7 +86,7 @@ public static class CoastBuild
 
         // player + web settings
         PlayerSettings.companyName = "nerueldev"; PlayerSettings.productName = "인천 갯벌 탐험 2.0";
-        PlayerSettings.bundleVersion = "2.0.0"; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.bundleVersion = "2.1.0"; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
         PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Gamma;
         PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.WebGL.template = "PROJECT:FieldJournal";

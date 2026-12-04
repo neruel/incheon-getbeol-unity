@@ -18,9 +18,11 @@ namespace Getbeol
     public static class UIKit
     {
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
-        /// <summary>Small screens (phones in landscape): small text is enlarged so it stays readable.</summary>
+        /// <summary>True when the viewport is taller than wide (720 x 1280 reference layout).</summary>
+        public static bool Portrait;
+        /// <summary>Small screens (phones in either orientation): small text is enlarged so it stays readable.</summary>
         public static bool Compact;
-        public static float Readable(float size) => Compact && size < 18 ? Mathf.Min(18, size * 1.2f) : size;
+        public static float Readable(float size) => Compact && size < 20 ? Mathf.Min(20, size * 1.22f) : size;
 
         /// <summary>The game's type scale. Every text size snaps to the nearest step so screens share one hierarchy.</summary>
         public static readonly float[] TypeScale = { 12, 13, 15, 17, 20, 24, 28, 34, 40, 44, 56, 64, 76, 84 };

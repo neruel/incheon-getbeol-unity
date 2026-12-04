@@ -16,6 +16,7 @@ namespace Getbeol
     {
         public static GameRoot I { get; private set; }
         public const float RefW = 1280, RefH = 720;
+        public static Vector2 RefSize(bool portrait) => portrait ? new Vector2(RefH, RefW) : new Vector2(RefW, RefH);
 
         public Catalog Catalog { get; private set; }
         public Dictionary<string, Species> Species { get; private set; }
@@ -25,15 +26,19 @@ namespace Getbeol
         /// <summary>True while a screen-change wipe is running; screens ignore gameplay input and timers meanwhile.</summary>
         public bool Transitioning => curtain;
         public RectTransform Canvas { get; private set; }
+        public bool Portrait => UIKit.Portrait;
 
-        RectTransform screenLayer, modalLayer, modal, curtainLayer, curtain;
+        CanvasScaler scaler;
+        RectTransform screenLayer, modalLayer, modal, modalSafe, curtainLayer, curtain;
         GameScreen pending;
         /// <summary>Tide-wave wipe between screens (off for reduced motion and for automated QA).</summary>
         public static bool Transitions = true;
         AudioSource music, ambience, sfx;
         /// <summary>What Esc / Android back does while a modal is open (defaults to closing it).</summary>
         public System.Action ModalEscape;
-        bool audioUnlocked;
+        /// <summary>Optional re-builder for the open modal when the screen rotates or switches compact layout.</summary>
+        public System.Action RebuildModal;
+        bool audioUnlocked, lastPortrait;
         const float MusicVolume = .22f;
         string trackKey; AudioClip pendingClip; float pendingAt, musicTarget = MusicVolume;
         Rect lastSafe;
@@ -52,15 +57,17 @@ namespace Getbeol
             Journal.seen.RemoveAll(id => !Species.ContainsKey(id));
             Journal.records.RemoveAll(r => System.Array.FindIndex(Catalog.stages, s => s.id == r.id) < 0);
             Tween.Reduced = Journal.still;
-            int css = Platform.ViewportCssHeight();
+            UIKit.Portrait = lastPortrait = Screen.height > Screen.width;
+            int css = Platform.ViewportCssMin();
             UIKit.Compact = css > 0 && css < 520;
             if (UIKit.Compact) Debug.Log("GETBEOL_COMPACT " + css);
+            if (UIKit.Portrait) Debug.Log("GETBEOL_PORTRAIT " + Screen.width + "x" + Screen.height);
 
             var canvas = new GameObject("Game Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(RefW, RefH);
+            scaler.referenceResolution = RefSize(UIKit.Portrait);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             Canvas = (RectTransform)canvas.transform;
             screenLayer = UIKit.Node(Canvas, "Screens");
@@ -90,22 +97,44 @@ namespace Getbeol
         {
             lastSafe = Screen.safeArea; lastSize = new Vector2Int(Screen.width, Screen.height);
             if (Current != null) Fit(Current.Safe);
-            RefreshCompact();
+            if (modalSafe) Fit(modalSafe);
+            RefreshResponsive();
         }
 
-        /// <summary>Phone layout (bigger small text, finger-sized hit areas) follows the viewport, e.g. after rotating a phone
-        /// that opened the game upright. Screens without play progress are rebuilt at once; others pick it up on the next screen.</summary>
-        void RefreshCompact()
+        /// <summary>Updates Portrait/Landscape reference resolution and phone compact scaling live on resize/rotation,
+        /// rebuilding the current screen (and any open modal) in place without losing play progress.</summary>
+        void RefreshResponsive()
         {
-            int css = Platform.ViewportCssHeight();
-            if (css <= 0) return;
-            bool compact = css < 520;
-            if (compact == UIKit.Compact) return;
+            bool portrait = Screen.height > Screen.width;
+            int css = Platform.ViewportCssMin();
+            bool compact = css > 0 ? css < 520 : UIKit.Compact;
+            bool orientChanged = portrait != lastPortrait;
+            bool compactChanged = compact != UIKit.Compact;
+            if (!orientChanged && !compactChanged) return;
+            lastPortrait = portrait;
+            UIKit.Portrait = portrait;
             UIKit.Compact = compact;
-            Debug.Log("GETBEOL_COMPACT " + (compact ? css.ToString() : "off"));
-            if (curtain || modal) return;
-            if (Current is TitleScreen) ShowNow(new TitleScreen());
-            else if (Current is MapScreen) ShowNow(new MapScreen());
+            if (scaler) scaler.referenceResolution = RefSize(portrait);
+            if (orientChanged) Debug.Log("GETBEOL_ORIENT " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);
+            if (compactChanged) Debug.Log("GETBEOL_COMPACT " + (compact ? css.ToString() : "off"));
+            if (curtain || Current == null) return;
+            RebuildCurrent();
+        }
+
+        /// <summary>Rebuilds the active screen (and reopens a rebuildable modal) for a new layout without losing state.</summary>
+        public void RebuildCurrent()
+        {
+            if (Current == null) return;
+            var reopen = modal ? RebuildModal : null;
+            Current.BeforeRebuild();
+            CloseModal();
+            UIKit.Clear(screenLayer);
+            Current.Root = UIKit.Node(screenLayer, Current.GetType().Name);
+            Current.Safe = UIKit.Node(Current.Root, "Safe area");
+            Current.Build();
+            Current.Safe.SetAsLastSibling();
+            Fit(Current.Safe);
+            reopen?.Invoke();
         }
 
         void Fit(RectTransform safe)
@@ -178,17 +207,20 @@ namespace Getbeol
             CloseModal();
             modal = UIKit.Node(modalLayer, "Modal");
             UIKit.Shade(modal, dim);
-            var safe = UIKit.Node(modal, "Safe area"); Fit(safe);
+            modalSafe = UIKit.Node(modal, "Safe area"); Fit(modalSafe);
             var g = modal.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; Tween.Fade(g, 1, .2f);
             ModalEscape = null;
+            RebuildModal = null;
             Current?.ModalChanged(true);
-            return safe;
+            return modalSafe;
         }
 
         public void CloseModal()
         {
             if (!modal) return;
-            modal.gameObject.SetActive(false); Destroy(modal.gameObject); modal = null;
+            modal.gameObject.SetActive(false); Destroy(modal.gameObject); modal = null; modalSafe = null;
+            ModalEscape = null;
+            RebuildModal = null;
             Current?.ModalChanged(false);
         }
 
@@ -272,6 +304,7 @@ namespace Getbeol
         /// <summary>Full-bleed root (backgrounds) and the safe-area child (interactive UI).</summary>
         public RectTransform Root, Safe;
         public abstract void Build();
+        public virtual void BeforeRebuild() { }
         public virtual void Tick(float dt) { }
         public virtual void ModalChanged(bool open) { }
         public virtual void Exit() { }

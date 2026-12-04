@@ -11,6 +11,7 @@ namespace Getbeol
         [DllImport("__Internal")] static extern void SaveFieldPrint(byte[] data, int length, string filename);
         [DllImport("__Internal")] static extern void OpenFieldLink(string url);
         [DllImport("__Internal")] static extern int GetViewportHeight();
+        [DllImport("__Internal")] static extern int GetViewportMinSide();
 #endif
         public static string LastSavedPath { get; private set; }
 
@@ -19,6 +20,16 @@ namespace Getbeol
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             return GetViewportHeight();
+#else
+            return 0;
+#endif
+        }
+
+        /// <summary>Shorter browser viewport edge in CSS pixels (0 outside the browser); identifies phones in either orientation.</summary>
+        public static int ViewportCssMin()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return GetViewportMinSide();
 #else
             return 0;
 #endif

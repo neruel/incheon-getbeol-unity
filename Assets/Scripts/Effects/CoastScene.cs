@@ -32,6 +32,7 @@ namespace Getbeol
         public float Zoom { get; private set; } = 1;
         public Vector2 Pan { get; private set; }
         public float WorldScale => baseScale * Zoom;
+        public bool CanPan => WorldScale * W > ViewSize.x + 1f || WorldScale * H > ViewSize.y + 1f;
         static readonly float[] FarFraction = { .375f, .345f, .365f };   // far band height as a fraction of the painting
 
         public static CoastScene Create(RectTransform parent, int region, bool foreground = true)

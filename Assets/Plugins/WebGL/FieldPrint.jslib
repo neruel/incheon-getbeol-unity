@@ -8,6 +8,11 @@ mergeInto(LibraryManager.library, {
   GetViewportHeight: function () {
     return (window.visualViewport ? window.visualViewport.height : window.innerHeight) | 0;
   },
+  GetViewportMinSide: function () {
+    var w = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    return Math.min(w, h) | 0;
+  },
   OpenFieldLink: function (url) {
     var href = UTF8ToString(url);
     // Unity reacts a frame after the tap, still inside the browser's user-activation window.
