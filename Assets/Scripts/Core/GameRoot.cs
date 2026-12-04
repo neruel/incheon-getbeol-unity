@@ -38,7 +38,7 @@ namespace Getbeol
         public System.Action ModalEscape;
         /// <summary>Optional re-builder for the open modal when the screen rotates or switches compact layout.</summary>
         public System.Action RebuildModal;
-        bool audioUnlocked, lastPortrait;
+        bool audioUnlocked, lastPortrait, layoutDirty;
         const float MusicVolume = .22f;
         string trackKey; AudioClip pendingClip; float pendingAt, musicTarget = MusicVolume;
         Rect lastSafe;
@@ -117,7 +117,9 @@ namespace Getbeol
             if (scaler) scaler.referenceResolution = RefSize(portrait);
             if (orientChanged) Debug.Log("GETBEOL_ORIENT " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);
             if (compactChanged) Debug.Log("GETBEOL_COMPACT " + (compact ? css.ToString() : "off"));
-            if (curtain || Current == null) return;
+            if (curtain) { layoutDirty = true; return; }
+            if (Current == null) return;
+            layoutDirty = false;
             RebuildCurrent();
         }
 
@@ -181,6 +183,7 @@ namespace Getbeol
                     if (blocker) Destroy(blocker.gameObject);
                     curtain = null;
                     if (pending != null) { var again = pending; pending = null; Show(again); }
+                    else if (layoutDirty) { layoutDirty = false; RebuildCurrent(); }
                 });
             });
         }

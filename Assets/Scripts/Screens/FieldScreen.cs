@@ -25,8 +25,9 @@ namespace Getbeol
         Image[] slotRings, slotArts, slotChecks;
         float hintUntil, time, lastProgress, helperUntil;
         float nextTapAt, lastTapAt = -10f;
-        Vector2 lastTapScreen;
+        Vector2 lastTapView;
         float savedZoom = 1f; Vector2 savedPan; bool hasSavedView;
+        Species pendingCardSpecies; Discovery pendingCardKind; bool pendingCard;
         int hintSlot = -1;
         bool finished, finishFirstClear, finishNewBest;
         bool reveal, paused, celebrating;
@@ -49,6 +50,7 @@ namespace Getbeol
         public override void BeforeRebuild()
         {
             if (scene) { savedZoom = scene.Zoom; savedPan = scene.Pan; hasSavedView = true; }
+            if (celebrating) { celebrating = false; celebratingSlot = -1; }
             helper = null;
             tracking = dragging = multi = false;
         }
@@ -94,6 +96,12 @@ namespace Getbeol
             if (firstBuild && !G.Journal.introduced)
                 Dialogs.Message("첫 탐험", "아래 <b>관찰 단서</b>를 읽고 단서에 맞는 생물을 찾아 눌러 보세요.\n두 손가락이나 두 번 탭(PC는 휠)으로 확대하고, 그림을 끌어 움직일 수 있어요.", "탐험 시작",
                     () => { G.Journal.introduced = true; G.SaveJournal(); }, "compass", "greet");
+            if (pendingCard)
+            {
+                var sp = pendingCardSpecies; var kind = pendingCardKind;
+                pendingCard = false; pendingCardSpecies = null;
+                ShowCard(sp, kind);
+            }
         }
 
         // ------------------------------------------------------------------ HUD
@@ -191,7 +199,6 @@ namespace Getbeol
         {
             var layer = G.OpenModal(.88f);
             JournalBook.Build(layer, region, G.CloseModal);
-            G.RebuildModal = OpenFieldJournal;
         }
 
         void RefreshHud()
@@ -371,11 +378,12 @@ namespace Getbeol
 
         void TryTap(Vector2 screen)
         {
-            // Double-tap on bare mud toggles zoom cleanly (feature F08) without triggering miss cooldown
-            if (Time.unscaledTime - lastTapAt <= .32f && Vector2.Distance(screen, lastTapScreen) <= 44f)
+            // Double-tap on bare mud toggles zoom cleanly (feature F08) using reference-scaled viewport distance (DPR-independent)
+            var vp = scene.ViewportPoint(screen);
+            if (Time.unscaledTime - lastTapAt <= .32f && Vector2.Distance(vp, lastTapView) <= 56f)
             {
                 lastTapAt = -10f;
-                if (scene.Zoom < 1.8f) scene.ZoomAt(2.4f, scene.ViewportPoint(screen));
+                if (scene.Zoom < 1.8f) scene.ZoomAt(2.4f, vp);
                 else scene.SetView(1f, Vector2.zero);
                 G.Sound("tap", .55f);
                 return;
@@ -393,7 +401,7 @@ namespace Getbeol
                 if (d <= r && d < bestDist) { best = i; bestDist = d; }
             }
             if (best >= 0) { lastTapAt = -10f; Discover(best); }
-            else { lastTapAt = Time.unscaledTime; lastTapScreen = screen; Miss(p); }
+            else { lastTapAt = Time.unscaledTime; lastTapView = vp; Miss(p); }
         }
 
         /// <summary>A tap on bare mud: a ripple and a soft plip. After three misses the clue tray nudges.</summary>
@@ -484,6 +492,7 @@ namespace Getbeol
             RefreshHud();
             // the camera glides to the creature, which bounces with a sparkle burst, then the card opens
             celebrating = true; celebratingSlot = i;
+            pendingCard = true; pendingCardSpecies = c; pendingCardKind = result;
             var shield = UIKit.Img(Safe, "white", Anchor.Fill, default, default, Color.clear);
             shield.raycastTarget = true;
             var target = targets[i].anchoredPosition;
@@ -498,7 +507,13 @@ namespace Getbeol
                 var screenPos = RectTransformUtility.WorldToScreenPoint(null, targets[i].position);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(Safe, screenPos, null, out var local);
                 Burst.Play(Safe, local, 16, Theme.Gold, 140);
-                Tween.Run(scene, .35f, _ => { }, Tween.Linear, 0, () => { if (shield) Object.Destroy(shield.gameObject); celebrating = false; celebratingSlot = -1; ShowCard(c, result); });
+                Tween.Run(scene, .35f, _ => { }, Tween.Linear, 0, () =>
+                {
+                    if (shield) Object.Destroy(shield.gameObject);
+                    celebrating = false; celebratingSlot = -1;
+                    pendingCard = false; pendingCardSpecies = null;
+                    ShowCard(c, result);
+                });
             });
         }
 
