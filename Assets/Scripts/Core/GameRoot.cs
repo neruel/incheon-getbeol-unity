@@ -29,7 +29,7 @@ namespace Getbeol
         public bool Portrait => UIKit.Portrait;
 
         CanvasScaler scaler;
-        RectTransform screenLayer, modalLayer, modal, modalSafe, curtainLayer, curtain;
+        RectTransform screenLayer, modalLayer, modal, modalSafe, curtainLayer, curtain, landscapeToast;
         GameScreen pending;
         /// <summary>Tide-wave wipe between screens (off for reduced motion and for automated QA).</summary>
         public static bool Transitions = true;
@@ -38,7 +38,7 @@ namespace Getbeol
         public System.Action ModalEscape;
         /// <summary>Optional re-builder for the open modal when the screen rotates or switches compact layout.</summary>
         public System.Action RebuildModal;
-        bool audioUnlocked, lastPortrait, layoutDirty;
+        bool audioUnlocked, lastPortrait, layoutDirty, landscapeHintShown;
         const float MusicVolume = .22f;
         string trackKey; AudioClip pendingClip; float pendingAt, musicTarget = MusicVolume;
         Rect lastSafe;
@@ -82,6 +82,7 @@ namespace Getbeol
             sfx = gameObject.AddComponent<AudioSource>(); sfx.volume = .34f; sfx.playOnAwake = false;
             UIKit.Click = () => Sound("tap", .55f);
             Show(new TitleScreen());
+            if (UIKit.Portrait) StartCoroutine(Later(.65f, MaybeHintLandscape));
         }
 
         void Update()
@@ -115,12 +116,14 @@ namespace Getbeol
             UIKit.Portrait = portrait;
             UIKit.Compact = compact;
             if (scaler) scaler.referenceResolution = RefSize(portrait);
+            if (!portrait && landscapeToast) { Destroy(landscapeToast.gameObject); landscapeToast = null; }
             if (orientChanged) Debug.Log("GETBEOL_ORIENT " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);
             if (compactChanged) Debug.Log("GETBEOL_COMPACT " + (compact ? css.ToString() : "off"));
             if (curtain) { layoutDirty = true; return; }
             if (Current == null) return;
             layoutDirty = false;
             RebuildCurrent();
+            if (portrait) MaybeHintLandscape();
         }
 
         /// <summary>Rebuilds the active screen (and reopens a rebuildable modal) for a new layout without losing state.</summary>
@@ -227,22 +230,32 @@ namespace Getbeol
             Current?.ModalChanged(false);
         }
 
-        /// <summary>Short confirmation at the bottom of the screen, delivered by the otter.</summary>
-        public void Toast(string text, string pose = "photo")
+        void MaybeHintLandscape()
         {
-            var t = UIKit.Node(Canvas, "Toast", Anchor.Bottom, new Vector2(0, 26), new Vector2(430, 104)).Pivot(.5f, 0);
+            if (landscapeHintShown || !UIKit.Portrait) return;
+            landscapeHintShown = true;
+            landscapeToast = Toast("가로로 돌리면 갯벌이 더 넓게 보여요!", "hint", 3.8f);
+        }
+
+        /// <summary>Short confirmation at the bottom of the screen, delivered by the otter.</summary>
+        public RectTransform Toast(string text, string pose = "photo", float duration = 2.6f)
+        {
+            float bw = text.Length > 14 ? 446 : 334;
+            var t = UIKit.Node(Canvas, "Toast", Anchor.Bottom, new Vector2(0, 26), new Vector2(bw + 96, 104)).Pivot(.5f, 0);
             t.SetAsLastSibling();
-            var bubble = UIKit.Panel(t, Panel.Card, Anchor.BottomLeft, new Vector2(96, 14), new Vector2(334, 62)).Pivot(0, 0);
-            UIKit.Text(bubble.transform, text, Anchor.Center, Vector2.zero, new Vector2(300, 40), 19, Theme.Navy, true, TextAlignmentOptions.Center);
+            var bubble = UIKit.Panel(t, Panel.Card, Anchor.BottomLeft, new Vector2(96, 14), new Vector2(bw, 64)).Pivot(0, 0);
+            var label = UIKit.Text(bubble.transform, text, Anchor.Center, Vector2.zero, new Vector2(bw - 32, 42), 19, Theme.Navy, true, TextAlignmentOptions.Center);
+            label.enableAutoSizing = true; label.fontSizeMin = 15; label.fontSizeMax = 19;
             UIKit.Mascot(t, pose, Anchor.BottomLeft, new Vector2(0, 0), 104).Pivot(0, 0);
             foreach (var g in t.GetComponentsInChildren<UnityEngine.UI.Graphic>()) g.raycastTarget = false;
             Tween.Slide(t, new Vector2(0, -150), .4f);
-            StartCoroutine(Later(2.6f, () =>
+            StartCoroutine(Later(duration, () =>
             {
                 if (!t) return;
                 if (Tween.Reduced) { Destroy(t.gameObject); return; }
                 Tween.Run(t, .4f, k => t.anchoredPosition = new Vector2(0, 26 - 150 * k * k), Tween.Linear, 0, () => { if (t) Destroy(t.gameObject); });
             }));
+            return t;
         }
 
         public void SaveJournal() { Journal.Save(); Tween.Reduced = Journal.still; }
