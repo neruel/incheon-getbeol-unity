@@ -59,6 +59,7 @@ with sync_playwright() as p:
         })
 
     # --- 1. PHONE PORTRAIT (390x844, DPR 2) ---
+    shot("p-00-landscape-tip")
     q("reset", 1200)
     shot("p-01-title")
     q("map", 1200)

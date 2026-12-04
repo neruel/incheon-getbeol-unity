@@ -29,7 +29,7 @@ namespace Getbeol
         public bool Portrait => UIKit.Portrait;
 
         CanvasScaler scaler;
-        RectTransform screenLayer, modalLayer, modal, modalSafe, curtainLayer, curtain, landscapeToast;
+        RectTransform screenLayer, modalLayer, modal, modalSafe, curtainLayer, curtain;
         GameScreen pending;
         /// <summary>Tide-wave wipe between screens (off for reduced motion and for automated QA).</summary>
         public static bool Transitions = true;
@@ -116,7 +116,6 @@ namespace Getbeol
             UIKit.Portrait = portrait;
             UIKit.Compact = compact;
             if (scaler) scaler.referenceResolution = RefSize(portrait);
-            if (!portrait && landscapeToast) { Destroy(landscapeToast.gameObject); landscapeToast = null; }
             if (orientChanged) Debug.Log("GETBEOL_ORIENT " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);
             if (compactChanged) Debug.Log("GETBEOL_COMPACT " + (compact ? css.ToString() : "off"));
             if (curtain) { layoutDirty = true; return; }
@@ -232,9 +231,19 @@ namespace Getbeol
 
         void MaybeHintLandscape()
         {
-            if (landscapeHintShown || !UIKit.Portrait) return;
+            if (landscapeHintShown || !UIKit.Portrait || modal) return;
             landscapeHintShown = true;
-            landscapeToast = Toast("가로로 돌리면 갯벌이 더 넓게 보여요!", "hint", 3.8f);
+            ShowLandscapeTip();
+        }
+
+        void ShowLandscapeTip()
+        {
+            if (!UIKit.Portrait) return;
+            Dialogs.Message("가로 화면 추천",
+                "기기를 가로로 돌리면 넓은 인천 갯벌을\n한눈에 보며 더 편하게 탐험할 수 있어요!\n세로 화면으로도 바로 플레이할 수 있어요.",
+                "세로로 계속하기", null, "compass", "hint");
+            // Auto-close when the player rotates to landscape; re-layout only if still in portrait.
+            RebuildModal = () => { if (UIKit.Portrait) ShowLandscapeTip(); };
         }
 
         /// <summary>Short confirmation at the bottom of the screen, delivered by the otter.</summary>
