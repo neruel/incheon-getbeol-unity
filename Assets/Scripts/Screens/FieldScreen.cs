@@ -24,7 +24,9 @@ namespace Getbeol
         GameObject hintBadge, hintLock;
         Image[] slotRings, slotArts, slotChecks;
         float hintUntil, time, lastProgress, helperUntil;
-        float nextTapAt;
+        float nextTapAt, lastTapAt = -10f;
+        Vector2 lastTapScreen;
+        float savedZoom = 1f; Vector2 savedPan; bool hasSavedView;
         int hintSlot = -1;
         bool finished, finishFirstClear, finishNewBest;
         bool reveal, paused, celebrating;
@@ -44,23 +46,35 @@ namespace Getbeol
 
         public FieldScreen(int region) { this.region = region; }
 
+        public override void BeforeRebuild()
+        {
+            if (scene) { savedZoom = scene.Zoom; savedPan = scene.Pan; hasSavedView = true; }
+            helper = null;
+            tracking = dragging = multi = false;
+        }
+
         public override void Build()
         {
-            run = new FieldRun(G.Catalog.stages[region], G.Journal);
-            rankAtStart = ExplorerRank.Index(G.Journal);
-            journalAtStart = G.Journal.found.Count;
+            bool firstBuild = run == null;
+            if (firstBuild)
+            {
+                run = new FieldRun(G.Catalog.stages[region], G.Journal);
+                rankAtStart = ExplorerRank.Index(G.Journal);
+                journalAtStart = G.Journal.found.Count;
+                int count = Stage.creatures.Length;
+                bool replay = G.Journal.Best(Stage.id) != null;
+                home = new Vector2[count];
+                for (int i = 0; i < count; i++)
+                {
+                    var sp = Stage.creatures[i];
+                    bool alt = sp.HasAlt && (ForceVariant == 1 || (ForceVariant == -1 && replay && Random.value < .5f));
+                    home[i] = alt ? CoastScene.FromPercent(sp.ax, sp.ay) : CoastScene.FromPercent(sp.x, sp.y);
+                }
+            }
+            shownSecond = -1;
             scene = CoastScene.Create(Root, region);
             int n = Stage.creatures.Length;
             targets = new RectTransform[n]; arts = new Image[n];
-            // replays shuffle some creatures to their alternate spot so a coast can't be solved from memory
-            bool replay = G.Journal.Best(Stage.id) != null;
-            home = new Vector2[n];
-            for (int i = 0; i < n; i++)
-            {
-                var sp = Stage.creatures[i];
-                bool alt = sp.HasAlt && (ForceVariant == 1 || (ForceVariant == -1 && replay && Random.value < .5f));
-                home[i] = alt ? CoastScene.FromPercent(sp.ax, sp.ay) : CoastScene.FromPercent(sp.x, sp.y);
-            }
             for (int i = 0; i < n; i++)
             {
                 var spot = Stage.creatures[i];
@@ -75,69 +89,109 @@ namespace Getbeol
             }
             hintRing = UIKit.Img(scene.Creatures, "ring", Anchor.Center, Vector2.zero, new Vector2(120, 120), Theme.Gold).rectTransform;
             hintRing.gameObject.SetActive(false);
+            if (hasSavedView) scene.SetView(savedZoom, savedPan);
             BuildHud();
-            if (!G.Journal.introduced)
-                Dialogs.Message("첫 탐험", "아래 <b>관찰 단서</b>를 읽고 단서에 맞는 생물을 찾아 눌러 보세요.\n두 손가락으로 벌려 확대(PC는 휠)하고, 그림을 끌어 움직일 수 있어요.", "탐험 시작",
+            if (firstBuild && !G.Journal.introduced)
+                Dialogs.Message("첫 탐험", "아래 <b>관찰 단서</b>를 읽고 단서에 맞는 생물을 찾아 눌러 보세요.\n두 손가락이나 두 번 탭(PC는 휠)으로 확대하고, 그림을 끌어 움직일 수 있어요.", "탐험 시작",
                     () => { G.Journal.introduced = true; G.SaveJournal(); }, "compass", "greet");
         }
 
         // ------------------------------------------------------------------ HUD
         void BuildHud()
         {
+            bool p = UIKit.Portrait;
             // top-left status pill
-            var status = UIKit.Panel(Safe, Panel.Glass, Anchor.TopLeft, new Vector2(16, -14), new Vector2(470, 68)).Pivot(0, 1);
-            UIKit.Img(status.transform, "badge_" + Stage.id, Anchor.Left, new Vector2(8, 0), new Vector2(58, 58));
-            UIKit.Text(status.transform, "STAGE 0" + (region + 1), Anchor.TopLeft, new Vector2(76, -9), new Vector2(160, 20), 13, Theme.Gold);
-            UIKit.Text(status.transform, Theme.RegionShort[region] + " 갯벌", Anchor.TopLeft, new Vector2(76, -26), new Vector2(170, 34), 24, Theme.Ivory, true);
-            UIKit.Img(status.transform, "white", Anchor.Left, new Vector2(240, 0), new Vector2(2, 40), new Color(1, 1, 1, .2f));
-            UIKit.Img(status.transform, "i_clock", Anchor.Left, new Vector2(256, 0), new Vector2(24, 24), Theme.Gold);
-            clock = UIKit.Text(status.transform, "05:00", Anchor.Left, new Vector2(286, 0), new Vector2(110, 40), 25, Theme.Gold, true).Pivot(0, .5f);
+            var status = UIKit.Panel(Safe, Panel.Glass, Anchor.TopLeft, new Vector2(p ? 14 : 16, -14), new Vector2(p ? 450 : 470, p ? 72 : 68)).Pivot(0, 1);
+            UIKit.Img(status.transform, "badge_" + Stage.id, Anchor.Left, new Vector2(8, 0), new Vector2(56, 56));
+            UIKit.Text(status.transform, "STAGE 0" + (region + 1), Anchor.TopLeft, new Vector2(72, -9), new Vector2(150, 20), 13, Theme.Gold);
+            UIKit.Text(status.transform, Theme.RegionShort[region] + " 갯벌", Anchor.TopLeft, new Vector2(72, -26), new Vector2(166, 34), p ? 22 : 24, Theme.Ivory, true);
+            UIKit.Img(status.transform, "white", Anchor.Left, new Vector2(p ? 230 : 240, 0), new Vector2(2, 40), new Color(1, 1, 1, .2f));
+            UIKit.Img(status.transform, "i_clock", Anchor.Left, new Vector2(p ? 244 : 256, 0), new Vector2(22, 22), Theme.Gold);
+            clock = UIKit.Text(status.transform, "05:00", Anchor.Left, new Vector2(p ? 272 : 286, 0), new Vector2(104, 40), p ? 23 : 25, Theme.Gold, true).Pivot(0, .5f);
             clock.textWrappingMode = TextWrappingModes.NoWrap;
-            UIKit.Img(status.transform, "i_check", Anchor.Left, new Vector2(386, 0), new Vector2(22, 22), Theme.Sky);
-            foundText = UIKit.Text(status.transform, "0/6", Anchor.Left, new Vector2(414, 0), new Vector2(70, 40), 24, Theme.Ivory, true).Pivot(0, .5f);
+            UIKit.Img(status.transform, "i_check", Anchor.Left, new Vector2(p ? 370 : 386, 0), new Vector2(20, 20), Theme.Sky);
+            foundText = UIKit.Text(status.transform, "0/6", Anchor.Left, new Vector2(p ? 396 : 414, 0), new Vector2(60, 40), p ? 22 : 24, Theme.Ivory, true).Pivot(0, .5f);
 
             // top-right actions
-            UIKit.Round(Safe, "map", Skin.Navy, Anchor.TopRight, new Vector2(-20, -16), 56, LeaveToMap, "지도").Pivot(1, 1);
-            UIKit.Round(Safe, "gear", Skin.Navy, Anchor.TopRight, new Vector2(-96, -16), 56, () => Dialogs.Settings(), "설정").Pivot(1, 1);
-            UIKit.Round(Safe, "book", Skin.Ivory, Anchor.TopRight, new Vector2(-172, -16), 56,
-                () => { var layer = G.OpenModal(.88f); JournalBook.Build(layer, region, G.CloseModal); }, "도감").Pivot(1, 1);
+            float btnD = p ? 54 : 56, btnStep = p ? 68 : 76, btnX = p ? -16 : -20;
+            UIKit.Round(Safe, "map", Skin.Navy, Anchor.TopRight, new Vector2(btnX, -16), btnD, LeaveToMap, "지도").Pivot(1, 1);
+            UIKit.Round(Safe, "gear", Skin.Navy, Anchor.TopRight, new Vector2(btnX - btnStep, -16), btnD, () => Dialogs.Settings(), "설정").Pivot(1, 1);
+            UIKit.Round(Safe, "book", Skin.Ivory, Anchor.TopRight, new Vector2(btnX - btnStep * 2, -16), btnD, OpenFieldJournal, "도감").Pivot(1, 1);
 
             // right-side view controls
-            UIKit.Round(Safe, "plus", Skin.Navy, Anchor.Right, new Vector2(-24, 64), 50, () => scene.ZoomAt(scene.Zoom * 1.4f, Vector2.zero)).Pivot(1, .5f);
-            UIKit.Round(Safe, "minus", Skin.Navy, Anchor.Right, new Vector2(-24, 6), 50, () => scene.ZoomAt(scene.Zoom / 1.4f, Vector2.zero)).Pivot(1, .5f);
-            UIKit.Round(Safe, "fit", Skin.Navy, Anchor.Right, new Vector2(-24, -52), 50, () => scene.SetView(1, Vector2.zero), "전체").Pivot(1, .5f);
+            float zoomD = p ? 54 : 50, zoomX = p ? -18 : -24, zoomBase = p ? 26 : 6;
+            UIKit.Round(Safe, "plus", Skin.Navy, Anchor.Right, new Vector2(zoomX, zoomBase + 64), zoomD, () => scene.ZoomAt(scene.Zoom * 1.4f, Vector2.zero)).Pivot(1, .5f);
+            UIKit.Round(Safe, "minus", Skin.Navy, Anchor.Right, new Vector2(zoomX, zoomBase), zoomD, () => scene.ZoomAt(scene.Zoom / 1.4f, Vector2.zero)).Pivot(1, .5f);
+            UIKit.Round(Safe, "fit", Skin.Navy, Anchor.Right, new Vector2(zoomX, zoomBase - 64), zoomD, () => scene.SetView(1, Vector2.zero), "전체").Pivot(1, .5f);
 
             // bottom tray: clue + specimen slots + hint
-            var tray = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 10), new Vector2(640, 136)).Pivot(.5f, 0);
-            trayRoot = tray.rectTransform;
-            clueLabel = UIKit.Text(tray.transform, "관찰 단서", Anchor.TopLeft, new Vector2(30, -26), new Vector2(200, 22), 13, Theme.Green, false, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
-            clueText = UIKit.Text(tray.transform, "", Anchor.TopLeft, new Vector2(30, -50), new Vector2(480, 30), 20, Theme.Navy, true, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
-            clueText.textWrappingMode = TextWrappingModes.NoWrap; clueText.enableAutoSizing = true; clueText.fontSizeMin = 15; clueText.fontSizeMax = 21;
             int n = Stage.creatures.Length;
             slotRings = new Image[n]; slotArts = new Image[n]; slotChecks = new Image[n];
-            for (int i = 0; i < n; i++)
+            if (p)
             {
-                int k = i;
-                var slot = UIKit.Img(tray.transform, "slot", Anchor.BottomLeft, new Vector2(26 + i * 64, 10), new Vector2(58, 58)).Pivot(0, 0);
-                slot.raycastTarget = true;
-                var b = slot.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; slot.gameObject.AddComponent<ButtonFeel>();
-                b.onClick.AddListener(() => SlotPressed(k));
-                slotRings[i] = UIKit.Img(slot.transform, "ring", Anchor.Center, new Vector2(0, 1), new Vector2(62, 62), Theme.Gold);
-                slotArts[i] = UIKit.Img(slot.transform, "Creatures/" + Stage.creatures[i].id, Anchor.Center, new Vector2(0, 2), new Vector2(42, 42), Theme.Locked, true);
-                slotChecks[i] = UIKit.Img(slot.transform, "disc", Anchor.TopRight, new Vector2(4, 4), new Vector2(22, 22), Theme.Green);
-                UIKit.Img(slotChecks[i].transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(14, 14), Color.white);
+                var tray = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 14), new Vector2(684, 198)).Pivot(.5f, 0);
+                trayRoot = tray.rectTransform;
+                clueLabel = UIKit.Text(tray.transform, "관찰 단서", Anchor.TopLeft, new Vector2(24, -22), new Vector2(220, 24), 15, Theme.Green, false, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
+                clueText = UIKit.Text(tray.transform, "", Anchor.TopLeft, new Vector2(24, -38), new Vector2(544, 54), 20, Theme.Navy, true, TextAlignmentOptions.TopLeft).Pivot(0, 1);
+                clueText.enableAutoSizing = true; clueText.fontSizeMin = 16; clueText.fontSizeMax = 21;
+                for (int i = 0; i < n; i++)
+                {
+                    int k = i;
+                    var slot = UIKit.Img(tray.transform, "slot", Anchor.BottomLeft, new Vector2(20 + i * 86, 16), new Vector2(78, 78)).Pivot(0, 0);
+                    slot.raycastTarget = true;
+                    var b = slot.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; slot.gameObject.AddComponent<ButtonFeel>();
+                    b.onClick.AddListener(() => SlotPressed(k));
+                    slotRings[i] = UIKit.Img(slot.transform, "ring", Anchor.Center, new Vector2(0, 1), new Vector2(82, 82), Theme.Gold);
+                    slotArts[i] = UIKit.Img(slot.transform, "Creatures/" + Stage.creatures[i].id, Anchor.Center, new Vector2(0, 2), new Vector2(56, 56), Theme.Locked, true);
+                    slotChecks[i] = UIKit.Img(slot.transform, "disc", Anchor.TopRight, new Vector2(4, 4), new Vector2(24, 24), Theme.Green);
+                    UIKit.Img(slotChecks[i].transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(15, 15), Color.white);
+                }
+                hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-20, 16), 84, UseHint).Pivot(1, 0);
+                var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(28, 28), Theme.Coral);
+                hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 16, Color.white, true, TextAlignmentOptions.Midline);
+                hintBadge = badge.gameObject;
+                var lockDisc = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(28, 28), Theme.Navy);
+                UIKit.Img(lockDisc.transform, "i_lock", Anchor.Center, Vector2.zero, new Vector2(15, 15), Theme.Ivory);
+                hintLock = lockDisc.gameObject;
+                UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-18, -22), new Vector2(94, 24), 14, Theme.Muted, false, TextAlignmentOptions.Midline).Pivot(1, .5f);
             }
-            hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-22, 12), 72, UseHint).Pivot(1, 0);
-            var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Coral);
-            hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 15, Color.white, true, TextAlignmentOptions.Midline);
-            hintBadge = badge.gameObject;
-            // out of hints: a padlock replaces the count so the state reads without relying on colour
-            var lockDisc = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Navy);
-            UIKit.Img(lockDisc.transform, "i_lock", Anchor.Center, Vector2.zero, new Vector2(14, 14), Theme.Ivory);
-            hintLock = lockDisc.gameObject;
-            UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-18, -26), new Vector2(84, 22), 13, Theme.Muted, false, TextAlignmentOptions.Midline).Pivot(1, .5f);
-            Tween.Slide(trayRoot, new Vector2(0, -160), .5f, .2f);
+            else
+            {
+                var tray = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 10), new Vector2(640, 136)).Pivot(.5f, 0);
+                trayRoot = tray.rectTransform;
+                clueLabel = UIKit.Text(tray.transform, "관찰 단서", Anchor.TopLeft, new Vector2(30, -26), new Vector2(200, 22), 13, Theme.Green, false, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
+                clueText = UIKit.Text(tray.transform, "", Anchor.TopLeft, new Vector2(30, -50), new Vector2(480, 30), 20, Theme.Navy, true, TextAlignmentOptions.MidlineLeft).Pivot(0, .5f);
+                clueText.textWrappingMode = TextWrappingModes.NoWrap; clueText.enableAutoSizing = true; clueText.fontSizeMin = 15; clueText.fontSizeMax = 21;
+                for (int i = 0; i < n; i++)
+                {
+                    int k = i;
+                    var slot = UIKit.Img(tray.transform, "slot", Anchor.BottomLeft, new Vector2(26 + i * 64, 10), new Vector2(58, 58)).Pivot(0, 0);
+                    slot.raycastTarget = true;
+                    var b = slot.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; slot.gameObject.AddComponent<ButtonFeel>();
+                    b.onClick.AddListener(() => SlotPressed(k));
+                    slotRings[i] = UIKit.Img(slot.transform, "ring", Anchor.Center, new Vector2(0, 1), new Vector2(62, 62), Theme.Gold);
+                    slotArts[i] = UIKit.Img(slot.transform, "Creatures/" + Stage.creatures[i].id, Anchor.Center, new Vector2(0, 2), new Vector2(42, 42), Theme.Locked, true);
+                    slotChecks[i] = UIKit.Img(slot.transform, "disc", Anchor.TopRight, new Vector2(4, 4), new Vector2(22, 22), Theme.Green);
+                    UIKit.Img(slotChecks[i].transform, "i_check", Anchor.Center, Vector2.zero, new Vector2(14, 14), Color.white);
+                }
+                hintButton = UIKit.Round(tray.transform, "search", Skin.Gold, Anchor.BottomRight, new Vector2(-22, 12), 72, UseHint).Pivot(1, 0);
+                var badge = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Coral);
+                hintCount = UIKit.Text(badge.transform, "3", Anchor.Fill, default, default, 15, Color.white, true, TextAlignmentOptions.Midline);
+                hintBadge = badge.gameObject;
+                var lockDisc = UIKit.Img(hintButton.transform, "disc", Anchor.TopRight, new Vector2(0, 0), new Vector2(26, 26), Theme.Navy);
+                UIKit.Img(lockDisc.transform, "i_lock", Anchor.Center, Vector2.zero, new Vector2(14, 14), Theme.Ivory);
+                hintLock = lockDisc.gameObject;
+                UIKit.Text(tray.transform, "위치 힌트", Anchor.TopRight, new Vector2(-18, -26), new Vector2(84, 22), 13, Theme.Muted, false, TextAlignmentOptions.Midline).Pivot(1, .5f);
+            }
+            if (!hasSavedView) Tween.Slide(trayRoot, new Vector2(0, -160), .5f, .2f);
             RefreshHud();
+        }
+
+        void OpenFieldJournal()
+        {
+            var layer = G.OpenModal(.88f);
+            JournalBook.Build(layer, region, G.CloseModal);
+            G.RebuildModal = OpenFieldJournal;
         }
 
         void RefreshHud()
@@ -174,7 +228,7 @@ namespace Getbeol
             lastProgress = run.Elapsed; HideHelper();
             hintUntil = run.Elapsed + 3.2f; hintSlot = run.Selected;
             var pos = home[run.Selected];
-            if (scene.Zoom > 1.01f) scene.Focus(pos);
+            if (scene.CanPan) scene.Focus(pos);
             RefreshHud();
         }
 
@@ -268,6 +322,8 @@ namespace Getbeol
         public void QASkip(int seconds) { for (int i = 0; i < seconds; i++) if (run.Tick(1)) { OnTimeout(); break; } }
         /// <summary>Screen position of a creature (for automated click tests).</summary>
         public Vector2 QAScreenPoint(int slot) => RectTransformUtility.WorldToScreenPoint(null, targets[slot].position);
+        public string QAState() => run.FoundCount + "/" + run.Total + " " + Mathf.RoundToInt(run.Elapsed) + " " + scene.Zoom.ToString("0.00");
+        public void QAFocus(int slot) { if (slot >= 0 && slot < home.Length) scene.Focus(home[slot]); }
 
         // ------------------------------------------------------------------ input
         bool OverUI(Vector2 screen)
@@ -315,6 +371,15 @@ namespace Getbeol
 
         void TryTap(Vector2 screen)
         {
+            // Double-tap on bare mud toggles zoom cleanly (feature F08) without triggering miss cooldown
+            if (Time.unscaledTime - lastTapAt <= .32f && Vector2.Distance(screen, lastTapScreen) <= 44f)
+            {
+                lastTapAt = -10f;
+                if (scene.Zoom < 1.8f) scene.ZoomAt(2.4f, scene.ViewportPoint(screen));
+                else scene.SetView(1f, Vector2.zero);
+                G.Sound("tap", .55f);
+                return;
+            }
             if (Time.unscaledTime < nextTapAt) return;
             var p = scene.WorldPoint(screen);
             int best = -1; float bestDist = float.MaxValue;
@@ -327,7 +392,8 @@ namespace Getbeol
                 float d = Vector2.Distance(p, targets[i].anchoredPosition);
                 if (d <= r && d < bestDist) { best = i; bestDist = d; }
             }
-            if (best >= 0) Discover(best); else Miss(p);
+            if (best >= 0) { lastTapAt = -10f; Discover(best); }
+            else { lastTapAt = Time.unscaledTime; lastTapScreen = screen; Miss(p); }
         }
 
         /// <summary>A tap on bare mud: a ripple and a soft plip. After three misses the clue tray nudges.</summary>
@@ -341,9 +407,9 @@ namespace Getbeol
                 Tween.OutCubic, 0, () => { if (r) Object.Destroy(r.gameObject); });
             if (++misses < 3) return;
             misses = 0;
-            var home = new Vector2(0, 10);   // the tray's rest position (not sampled: it may be mid-slide or mid-shake)
-            Tween.Run(trayRoot, .4f, k => trayRoot.anchoredPosition = home + new Vector2(Mathf.Sin(k * Mathf.PI * 6) * 8 * (1 - k), 0), Tween.Linear, 0,
-                () => { if (trayRoot) trayRoot.anchoredPosition = home; });
+            var trayHome = new Vector2(0, UIKit.Portrait ? 14 : 10);
+            Tween.Run(trayRoot, .4f, k => trayRoot.anchoredPosition = trayHome + new Vector2(Mathf.Sin(k * Mathf.PI * 6) * 8 * (1 - k), 0), Tween.Linear, 0,
+                () => { if (trayRoot) trayRoot.anchoredPosition = trayHome; });
         }
 
         void Keys(float dt)
@@ -381,10 +447,13 @@ namespace Getbeol
             if (helper || run.Complete || run.Elapsed - lastProgress < 45) return;
             lastProgress = run.Elapsed; helperUntil = run.Elapsed + 8;
             string tip = Tip(G.Species[Stage.creatures[run.Selected].id].motion) + (run.HintsLeft > 0 ? "\n그래도 어려우면 돋보기 힌트를 눌러 봐." : "\n힌트는 다 썼지만, 천천히 보면 찾을 수 있어!");
-            helper = UIKit.Node(Safe, "Guide", Anchor.BottomLeft, new Vector2(14, 146), new Vector2(520, 120)).Pivot(0, 0);
-            UIKit.Mascot(helper, run.HintsLeft > 0 ? "point" : "oops", Anchor.BottomLeft, new Vector2(0, -6), 128).Pivot(0, 0);
-            var bubble = UIKit.Panel(helper, Panel.Card, Anchor.BottomLeft, new Vector2(128, 36), new Vector2(380, 80)).Pivot(0, 0);
-            var t = UIKit.Text(bubble.transform, tip, Anchor.Fill, default, default, 15, Theme.Navy, false, TextAlignmentOptions.Center);
+            bool p = UIKit.Portrait;
+            helper = p
+                ? UIKit.Node(Safe, "Guide", Anchor.Bottom, new Vector2(0, 222), new Vector2(676, 120)).Pivot(.5f, 0)
+                : UIKit.Node(Safe, "Guide", Anchor.BottomLeft, new Vector2(14, 146), new Vector2(520, 120)).Pivot(0, 0);
+            UIKit.Mascot(helper, run.HintsLeft > 0 ? "point" : "oops", Anchor.BottomLeft, new Vector2(0, -6), p ? 116 : 128).Pivot(0, 0);
+            var bubble = UIKit.Panel(helper, Panel.Card, Anchor.BottomLeft, new Vector2(p ? 118 : 128, p ? 24 : 36), new Vector2(p ? 550 : 380, p ? 86 : 80)).Pivot(0, 0);
+            var t = UIKit.Text(bubble.transform, tip, Anchor.Fill, default, default, p ? 16 : 15, Theme.Navy, false, TextAlignmentOptions.Center);
             t.rectTransform.offsetMin = new Vector2(16, 8); t.rectTransform.offsetMax = new Vector2(-16, -8);
             t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
             var b = bubble.gameObject.AddComponent<Button>(); b.onClick.AddListener(HideHelper);

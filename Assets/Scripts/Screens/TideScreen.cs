@@ -21,18 +21,21 @@ namespace Getbeol
 
         public override void Build()
         {
+            bool p = UIKit.Portrait;
+            drawnLevel = -1; shownPct = -1;
             scene = CoastScene.Create(Root, 1, false);
             var flats = UIKit.Node(scene.World, "Tide water", Anchor.Fill);
             flats.offsetMax = new Vector2(0, -CoastScene.H * .27f);   // from just under the horizon to the bottom edge
             water = flats.gameObject.AddComponent<TideWater>(); water.raycastTarget = false;
             UIKit.Img(Root, "fade_top", Anchor.Top, Vector2.zero, new Vector2(4000, 180), new Color(.08f, .2f, .26f, .5f));
 
-            UIKit.Ribbon(Safe, "밀물과 썰물", "ocean", Anchor.TopLeft, new Vector2(6, -4), 330, 34).Pivot(0, 1);
-            UIKit.Chip(Safe, "info", "교육용 개념 체험 · 실제 물때 예측이 아니에요", new Color(.15f, .27f, .33f, .85f), Theme.Ivory, Anchor.TopLeft, new Vector2(30, -92), 32, 14).Pivot(0, 1);
-            UIKit.Round(Safe, "map", Skin.Navy, Anchor.TopRight, new Vector2(-20, -16), 58, () => G.Show(new MapScreen()), "지도").Pivot(1, 1);
+            UIKit.Ribbon(Safe, "밀물과 썰물", "ocean", Anchor.TopLeft, new Vector2(6, -4), p ? 300 : 330, p ? 32 : 34).Pivot(0, 1);
+            UIKit.Chip(Safe, "info", "교육용 개념 체험 · 실제 물때 예측이 아니에요", new Color(.15f, .27f, .33f, .85f), Theme.Ivory,
+                Anchor.TopLeft, new Vector2(p ? 20 : 30, -92), 32, p ? 13 : 14).Pivot(0, 1);
+            UIKit.Round(Safe, "map", Skin.Navy, Anchor.TopRight, new Vector2(p ? -18 : -20, -16), 58, () => G.Show(new MapScreen()), "지도").Pivot(1, 1);
 
             // gauge
-            var gauge = UIKit.Panel(Safe, Panel.Glass, Anchor.Right, new Vector2(-24, 30), new Vector2(84, 340)).Pivot(1, .5f);
+            var gauge = UIKit.Panel(Safe, Panel.Glass, Anchor.Right, new Vector2(p ? -16 : -24, p ? 70 : 30), new Vector2(84, 340)).Pivot(1, .5f);
             UIKit.Text(gauge.transform, "만조", Anchor.Top, new Vector2(0, -16), new Vector2(80, 20), 14, Theme.Ivory, false, TextAlignmentOptions.Center);
             UIKit.Text(gauge.transform, "간조", Anchor.Bottom, new Vector2(0, 14), new Vector2(80, 20), 14, Theme.Ivory, false, TextAlignmentOptions.Center);
             UIKit.Sliced(gauge.transform, "bar", Anchor.Center, new Vector2(0, 0), new Vector2(22, 200), new Color(1, 1, 1, .16f), .92f);
@@ -40,14 +43,28 @@ namespace Getbeol
             gaugeText = UIKit.Text(gauge.transform, "", Anchor.Bottom, new Vector2(0, -32), new Vector2(84, 22), 14, Theme.Gold, true, TextAlignmentOptions.Center);
 
             // bottom panel
-            var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 12), new Vector2(980, 150)).Pivot(.5f, 0);
-            state = UIKit.Text(panel.transform, "", Anchor.TopLeft, new Vector2(32, -18), new Vector2(480, 36), 28, Theme.Navy, true).Pivot(0, 1);
-            caption = UIKit.Text(panel.transform, "", Anchor.TopLeft, new Vector2(32, -58), new Vector2(490, 80), 16, Theme.Ink).Pivot(0, 1);
-            caption.enableAutoSizing = true; caption.fontSizeMin = 13; caption.fontSizeMax = 16;
-            lowButton = UIKit.Pill(panel.transform, "썰물", "wave", Skin.Ivory, Anchor.Right, new Vector2(-280, 14), new Vector2(150, 62), () => { auto = false; goal = 0; Refresh(); }, 23).Pivot(1, .5f);
-            highButton = UIKit.Pill(panel.transform, "밀물", "tide", Skin.Ocean, Anchor.Right, new Vector2(-122, 14), new Vector2(150, 62), () => { auto = false; goal = 1; Refresh(); }, 23).Pivot(1, .5f);
-            autoButton = UIKit.Pill(panel.transform, "자동", "refresh", Skin.Ivory, Anchor.Right, new Vector2(-24, 14), new Vector2(92, 62), () => { auto = !auto; Refresh(); }, 18).Pivot(1, .5f);
-            UIKit.Text(panel.transform, "하루에 두 번씩, 약 12시간 25분 간격으로 반복돼요.", Anchor.BottomRight, new Vector2(-34, 22), new Vector2(410, 20), 13, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 0);
+            if (p)
+            {
+                var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 16), new Vector2(672, 272)).Pivot(.5f, 0);
+                state = UIKit.Text(panel.transform, "", Anchor.TopLeft, new Vector2(28, -18), new Vector2(616, 40), 28, Theme.Navy, true).Pivot(0, 1);
+                caption = UIKit.Text(panel.transform, "", Anchor.TopLeft, new Vector2(28, -62), new Vector2(616, 86), 17, Theme.Ink).Pivot(0, 1);
+                caption.enableAutoSizing = true; caption.fontSizeMin = 14; caption.fontSizeMax = 17;
+                lowButton = UIKit.Pill(panel.transform, "썰물", "wave", Skin.Ivory, Anchor.Bottom, new Vector2(-208, 56), new Vector2(194, 64), () => { auto = false; goal = 0; Refresh(); }, 22).Pivot(.5f, 0);
+                highButton = UIKit.Pill(panel.transform, "밀물", "tide", Skin.Ocean, Anchor.Bottom, new Vector2(0, 56), new Vector2(194, 64), () => { auto = false; goal = 1; Refresh(); }, 22).Pivot(.5f, 0);
+                autoButton = UIKit.Pill(panel.transform, "자동", "refresh", Skin.Ivory, Anchor.Bottom, new Vector2(208, 56), new Vector2(194, 64), () => { auto = !auto; Refresh(); }, 22).Pivot(.5f, 0);
+                UIKit.Text(panel.transform, "하루에 두 번씩, 약 12시간 25분 간격으로 반복돼요.", Anchor.Bottom, new Vector2(0, 18), new Vector2(620, 24), 14, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(.5f, 0);
+            }
+            else
+            {
+                var panel = UIKit.Panel(Safe, Panel.Paper, Anchor.Bottom, new Vector2(0, 12), new Vector2(980, 150)).Pivot(.5f, 0);
+                state = UIKit.Text(panel.transform, "", Anchor.TopLeft, new Vector2(32, -18), new Vector2(480, 36), 28, Theme.Navy, true).Pivot(0, 1);
+                caption = UIKit.Text(panel.transform, "", Anchor.TopLeft, new Vector2(32, -58), new Vector2(490, 80), 16, Theme.Ink).Pivot(0, 1);
+                caption.enableAutoSizing = true; caption.fontSizeMin = 13; caption.fontSizeMax = 16;
+                lowButton = UIKit.Pill(panel.transform, "썰물", "wave", Skin.Ivory, Anchor.Right, new Vector2(-280, 14), new Vector2(150, 62), () => { auto = false; goal = 0; Refresh(); }, 23).Pivot(1, .5f);
+                highButton = UIKit.Pill(panel.transform, "밀물", "tide", Skin.Ocean, Anchor.Right, new Vector2(-122, 14), new Vector2(150, 62), () => { auto = false; goal = 1; Refresh(); }, 23).Pivot(1, .5f);
+                autoButton = UIKit.Pill(panel.transform, "자동", "refresh", Skin.Ivory, Anchor.Right, new Vector2(-24, 14), new Vector2(92, 62), () => { auto = !auto; Refresh(); }, 18).Pivot(1, .5f);
+                UIKit.Text(panel.transform, "하루에 두 번씩, 약 12시간 25분 간격으로 반복돼요.", Anchor.BottomRight, new Vector2(-34, 22), new Vector2(410, 20), 13, Theme.Muted, false, TextAlignmentOptions.Center).Pivot(1, 0);
+            }
             Refresh();
         }
 

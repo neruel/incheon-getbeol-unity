@@ -114,7 +114,7 @@ namespace Getbeol
             UIKit.Text(root, PostcardLine[region], Anchor.TopLeft, new Vector2(66, -1062), new Vector2(800, 50), 36, Theme.Ink).Pivot(0, 1);
             UIKit.Img(root, "white", Anchor.TopLeft, new Vector2(66, -1140), new Vector2(690, 3), Theme.Alpha(Theme.Muted, .45f)).Pivot(0, 1);
             UIKit.Text(root, Theme.RegionTheme[region] + "  ·  " + DateTime.Now.ToString("yyyy. MM. dd."), Anchor.TopLeft, new Vector2(66, -1162), new Vector2(760, 40), 28, Theme.Green, true).Pivot(0, 1);
-            UIKit.Text(root, "인천 갯벌 탐험 2.0  ·  탐험가 수달의 탐사 엽서", Anchor.TopLeft, new Vector2(66, -1216), new Vector2(760, 34), 22, Theme.Muted).Pivot(0, 1);
+            UIKit.Text(root, "인천 갯벌 탐험 2.1  ·  탐험가 수달의 탐사 엽서", Anchor.TopLeft, new Vector2(66, -1216), new Vector2(760, 34), 22, Theme.Muted).Pivot(0, 1);
             UIKit.Img(root, "Kit/logo", Anchor.BottomRight, new Vector2(-56, 54), new Vector2(230, 169), null, true).Pivot(1, 0);
         }
 
@@ -166,7 +166,7 @@ namespace Getbeol
             for (int i = 0; i < 3; i++)
                 UIKit.Img(root, best != null && i < best.stars ? "star_on" : "star_off", Anchor.Top, new Vector2((i - 1) * 120, -40), new Vector2(110, 110));
             Otter(root, "cheer", Anchor.BottomLeft, new Vector2(40, 24), 230, Vector2.zero);
-            UIKit.Text(root, "인천 갯벌 탐험 2.0", Anchor.Bottom, new Vector2(0, 40), new Vector2(900, 50), 34, Theme.Ivory, true, TextAlignmentOptions.Center, Theme.DisplayOutline);
+            UIKit.Text(root, "인천 갯벌 탐험 2.1", Anchor.Bottom, new Vector2(0, 40), new Vector2(900, 50), 34, Theme.Ivory, true, TextAlignmentOptions.Center, Theme.DisplayOutline);
         }
 
         static void Wallpaper(RectTransform root, int w, int h)
@@ -199,7 +199,7 @@ namespace Getbeol
                 UIKit.Img(root, "badge_" + Theme.RegionKey[i], Anchor.Top, new Vector2((i - 1) * 230, -620), new Vector2(190, 190));
             UIKit.Text(root, "인천 갯벌 탐험가  ·  " + DateTime.Now.ToString("yyyy. MM. dd."), Anchor.Top, new Vector2(0, -840), new Vector2(880, 50), 32, Theme.Green, true, TextAlignmentOptions.Center);
             Otter(root, "success", Anchor.BottomLeft, new Vector2(64, 50), 230, Vector2.zero);
-            UIKit.Text(root, "인천 갯벌 탐험 2.0  ·  게임 속 기념 인증서", Anchor.Bottom, new Vector2(0, 70), new Vector2(880, 40), 24, Theme.Muted, false, TextAlignmentOptions.Center);
+            UIKit.Text(root, "인천 갯벌 탐험 2.1  ·  게임 속 기념 인증서", Anchor.Bottom, new Vector2(0, 70), new Vector2(880, 40), 24, Theme.Muted, false, TextAlignmentOptions.Center);
         }
     }
 }

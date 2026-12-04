@@ -56,15 +56,24 @@ namespace Getbeol
         {
             var note = Notes[region];
             var color = Theme.RegionColor[region];
-            var p = Dialogs.Frame("과학 노트", region == 0 ? "ocean" : region == 1 ? "green" : "coral", new Vector2(940, 540), true, back);
+            bool portrait = UIKit.Portrait;
+            var p = Dialogs.Frame("과학 노트", region == 0 ? "ocean" : region == 1 ? "green" : "coral",
+                portrait ? new Vector2(654, 940) : new Vector2(940, 540), true, back);
+            GameRoot.I.RebuildModal = () => Show(region, back);
             if (back != null) GameRoot.I.ModalEscape = () => { GameRoot.I.CloseModal(); back(); };
-            UIKit.Text(p, note.title, Anchor.Top, new Vector2(0, -62), new Vector2(840, 44), 32, Theme.Navy, true, TextAlignmentOptions.Center);
-            UIKit.Text(p, note.lead, Anchor.Top, new Vector2(0, -108), new Vector2(840, 30), 18, Theme.Ink, false, TextAlignmentOptions.Center);
+            float width = portrait ? 596 : 840;
+            UIKit.Text(p, note.title, Anchor.Top, new Vector2(0, -62), new Vector2(width, 44), 32, Theme.Navy, true, TextAlignmentOptions.Center);
+            UIKit.Text(p, note.lead, Anchor.Top, new Vector2(0, -108), new Vector2(width, portrait ? 48 : 30), 18, Theme.Ink, false, TextAlignmentOptions.Center);
 
             // three-step concept diagram
             for (int i = 0; i < 3; i++)
             {
                 var s = note.steps[i];
+                if (portrait)
+                {
+                    PortraitStep(p, s, i, color);
+                    continue;
+                }
                 float x = (i - 1) * 290;
                 var node = UIKit.Node(p, "Step " + (i + 1), Anchor.Top, new Vector2(x, -156), new Vector2(250, 220)).Pivot(.5f, 1);
                 var card = UIKit.Panel(node, Panel.Card, Anchor.Fill, default, default, Theme.Hex("#FFF9EC"));
@@ -79,10 +88,32 @@ namespace Getbeol
                 Tween.Pop(node, .4f, .1f + i * .12f, .85f);
                 if (i < 2) UIKit.Img(p, "i_next", Anchor.Top, new Vector2(x + 145, -250), new Vector2(30, 30), Theme.Alpha(color, .8f));
             }
-            var closing = UIKit.Text(p, note.closing, Anchor.Top, new Vector2(0, -392), new Vector2(840, 70), 17, Theme.Ink, false, TextAlignmentOptions.Center);
+            var closing = UIKit.Text(p, note.closing, Anchor.Top, new Vector2(0, portrait ? -754 : -392),
+                new Vector2(width, portrait ? 110 : 70), 17, Theme.Ink, false, TextAlignmentOptions.Center);
             closing.enableAutoSizing = true; closing.fontSizeMin = 13; closing.fontSizeMax = UIKit.Readable(17);
-            UIKit.Text(p, "개념도 — 실제 지도나 이동 경로를 그대로 나타낸 그림이 아니에요.", Anchor.Bottom, new Vector2(0, 22), new Vector2(840, 22), 13, Theme.Muted, false,
+            UIKit.Text(p, "개념도 — 실제 지도나 이동 경로를 그대로 나타낸 그림이 아니에요.", Anchor.Bottom, new Vector2(0, 22), new Vector2(width, 28), 13, Theme.Muted, false,
                 TextAlignmentOptions.Center);
+        }
+
+        static void PortraitStep(RectTransform panel, Step step, int index, Color color)
+        {
+            float y = -162 - index * 198;
+            var card = UIKit.Panel(panel, Panel.Card, Anchor.Top, new Vector2(0, y), new Vector2(596, 170), Theme.Hex("#FFF9EC"));
+            card.raycastTarget = false;
+            var node = card.rectTransform;
+            var disc = UIKit.Img(node, "disc", Anchor.Left, new Vector2(45, 0), new Vector2(96, 96), color);
+            UIKit.Img(disc.transform, "i_" + step.icon, Anchor.Center, Vector2.zero, new Vector2(50, 50), Color.white);
+            var badge = UIKit.Img(node, "disc", Anchor.TopLeft, new Vector2(20, -18), new Vector2(34, 34), Theme.Gold);
+            UIKit.Text(badge.transform, (index + 1).ToString(), Anchor.Fill, default, default, 17, Theme.Bark, true, TextAlignmentOptions.Center);
+            UIKit.Text(node, step.title, Anchor.TopLeft, new Vector2(174, -30), new Vector2(396, 36), 24, Theme.Navy, true);
+            UIKit.Text(node, step.text.Replace('\n', ' '), Anchor.TopLeft, new Vector2(174, -76), new Vector2(390, 64), 18, Theme.Ink);
+            Tween.Pop(node, .4f, .1f + index * .12f, .85f);
+            if (index < 2)
+            {
+                var arrow = UIKit.Img(panel, "i_next", Anchor.Top, new Vector2(0, y - 173), new Vector2(22, 22), Theme.Alpha(color, .8f));
+                arrow.Pivot(.5f, .5f).rectTransform.anchoredPosition = new Vector2(0, y - 184);
+                arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+            }
         }
     }
 }

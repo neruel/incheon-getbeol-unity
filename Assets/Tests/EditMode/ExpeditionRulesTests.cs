@@ -141,6 +141,28 @@ namespace Getbeol.Tests
         }
 
         [Test]
+        public void JournalCategoryFiltersCoverAllEighteenSpeciesWithinSixPerGroup()
+        {
+            var expectedCounts = new[] { 5, 6, 4, 3 };
+            var allIds = new System.Collections.Generic.HashSet<string>();
+            for (int c = 0; c < 4; c++)
+            {
+                var list = JournalBook.FilterSpecies(catalog, 1, 0, c);
+                Assert.AreEqual(expectedCounts[c], list.Length, "category " + c);
+                Assert.LessOrEqual(list.Length, 6, "fits 3x2 grid without scrolling");
+                foreach (var s in list) allIds.Add(s.id);
+            }
+            Assert.AreEqual(18, allIds.Count);
+        }
+
+        [Test]
+        public void ReferenceResolutionSwitchesBetweenLandscapeAndPortrait()
+        {
+            Assert.AreEqual(new Vector2(1280, 720), GameRoot.RefSize(false));
+            Assert.AreEqual(new Vector2(720, 1280), GameRoot.RefSize(true));
+        }
+
+        [Test]
         public void JournalRoundTripsThroughJson()
         {
             var j = new Journal { music = false, still = true };

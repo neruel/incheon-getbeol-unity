@@ -37,6 +37,8 @@ namespace Getbeol
                     case "where":   // logs a creature's screen position so tests can click it for real
                         var pt = (G.Current as FieldScreen).QAScreenPoint(arg);
                         Debug.Log("GETBEOL_WHERE " + Mathf.RoundToInt(pt.x) + " " + Mathf.RoundToInt(pt.y) + " " + Screen.height); break;
+                    case "focus": (G.Current as FieldScreen)?.QAFocus(arg); break;
+                    case "fieldstate": Debug.Log("GETBEOL_FIELD " + ((G.Current as FieldScreen)?.QAState() ?? "none")); break;
                     case "hint": (G.Current as FieldScreen)?.QAHint(); break;
                     case "zoom": (G.Current as FieldScreen)?.QAZoom(arg / 10f); break;
                     case "time": (G.Current as FieldScreen)?.QASkip(arg); break;
