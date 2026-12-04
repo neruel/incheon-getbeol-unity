@@ -186,7 +186,7 @@ namespace Getbeol
         /// <summary>One postcard, rendered at print size and shown in-game, with a save button.</summary>
         public static void Postcard(int region, Action back = null)
         {
-            var p = Frame("새 탐사 엽서", "coral", new Vector2(860, 560), true, back);
+            var p = Frame(back != null ? "탐사 엽서" : "새 탐사 엽서", "coral", new Vector2(860, 560), true, back);
             if (back != null) G.ModalEscape = () => { G.CloseModal(); back(); };
             var tex = Souvenir.Render(Souvenir.Kind.Postcard, null, region);
             if (tex)

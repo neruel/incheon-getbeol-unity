@@ -24,6 +24,7 @@ namespace Getbeol
         GameObject hintBadge, hintLock;
         Image[] slotRings, slotArts, slotChecks;
         float hintUntil, time, lastProgress, helperUntil;
+        float nextTapAt;
         int hintSlot = -1;
         bool finished, finishFirstClear, finishNewBest;
         bool reveal, paused, celebrating;
@@ -76,7 +77,7 @@ namespace Getbeol
             hintRing.gameObject.SetActive(false);
             BuildHud();
             if (!G.Journal.introduced)
-                Dialogs.Message("첫 탐험", "아래 <b>관찰 단서</b>를 읽고 단서에 맞는 생물을 찾아 눌러 보세요.\n그림을 끌어 움직이고, 휠이나 두 손가락으로 확대할 수 있어요.", "탐험 시작",
+                Dialogs.Message("첫 탐험", "아래 <b>관찰 단서</b>를 읽고 단서에 맞는 생물을 찾아 눌러 보세요.\n두 손가락으로 벌려 확대(PC는 휠)하고, 그림을 끌어 움직일 수 있어요.", "탐험 시작",
                     () => { G.Journal.introduced = true; G.SaveJournal(); }, "compass", "greet");
         }
 
@@ -314,6 +315,7 @@ namespace Getbeol
 
         void TryTap(Vector2 screen)
         {
+            if (Time.unscaledTime < nextTapAt) return;
             var p = scene.WorldPoint(screen);
             int best = -1; float bestDist = float.MaxValue;
             float minRadius = 26 / Mathf.Max(.01f, scene.WorldScale);   // finger-sized minimum in world units
@@ -331,6 +333,7 @@ namespace Getbeol
         /// <summary>A tap on bare mud: a ripple and a soft plip. After three misses the clue tray nudges.</summary>
         void Miss(Vector2 worldPoint)
         {
+            nextTapAt = Time.unscaledTime + 0.5f;
             G.Sound("miss", .7f);
             var ring = UIKit.Img(scene.Creatures, "ring", Anchor.Center, worldPoint, new Vector2(16, 16), new Color(1, 1, 1, .85f));
             var r = ring.rectTransform; float scale = 1 / Mathf.Max(.01f, scene.WorldScale);

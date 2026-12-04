@@ -6,7 +6,7 @@
 | `ganghwa.jpg`, `yeongjong.jpg` | 같은 방식으로 제작한 강화의 넓은 펄과 사행 수로, 영종·장봉의 섬과 모래갯벌 | 지역 탐험·조석 체험·기념품 |
 | `map.jpg`, `reeds.png` | 내장 OpenAI ImageGen. 지역 선택용 개념도와 알파 채널이 있는 염습지 전경 | 월드맵·탐험 전경 |
 | `Assets/Resources/Creatures/` | 원작자가 기존 게임에서 ImageGen으로 제작한 생물 표본 18종 | 발견·도감·탐험·기념품 |
-| `Assets/Resources/Mascot/` | 제작자가 생성형 AI로 만든 '탐험가 수달' 표정·포즈 시트(`Tools/mascot/source/mascot_sheet.webp`)에서 게임에 쓰는 11개 포즈를 잘라 3배 확대·가장자리 정리. 도구 `Tools/mascot/extract.py` | 안내 말풍선·대화창·발견·도감·지도·결과 |
+| `Assets/Resources/Mascot/` | 제작자가 생성형 AI로 만든 '탐험가 수달' 표정·포즈 시트(`Tools/mascot/source/mascot_sheet.webp`)에서 게임에 쓰는 20개 포즈를 잘라 3배 확대·가장자리 정리. 도구 `Tools/mascot/extract.py` | 안내 말풍선·대화창·발견·도감·지도·결과 |
 | `Assets/Resources/Kit/logo.png` | 제작자가 생성형 AI로 만든 일러스트 로고(`Tools/mascot/source/logo.webp`)의 흰 배경을 제거한 것. 도구 `Tools/mascot/extract.py` | 타이틀·게임 정보·로딩·기념품 |
 | `Assets/Resources/Scene/` | 위 세 풍경을 원경 띠(`*_far.jpg`)와 지평선 아래가 투명한 근경(`*_near.png`)으로 나눈 패럴랙스 레이어. 생성기 `Tools/ui_kit/split_layers.py` | 2.5D 장면 |
 | `Assets/Resources/Kit/` | 이 게임용으로 SVG로 직접 그린 UI 키트(패널·버튼·리본·별·월계수·지역 배지·아이콘·스위치·구름·파도 전환)과 이전 로고. AI 생성물 아님. 생성기 `Tools/ui_kit/render_ui.py` | 모든 인터페이스 |

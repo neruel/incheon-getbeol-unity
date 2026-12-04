@@ -60,9 +60,13 @@ with sync_playwright() as p:
     # portrait: the page shows a rotate notice
     pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(800); shot("portrait")
     turn_visible = pg.evaluate("getComputedStyle(document.getElementById('turn')).display") != "none"
+    # escape hatch for rotation-locked phones: '세로로 그냥 보기' hides the notice
+    pg.tap("#turn-skip"); pg.wait_for_timeout(400); shot("portrait-dismissed")
+    turn_dismissed = pg.evaluate("getComputedStyle(document.getElementById('turn')).display") == "none"
     b.close()
 
 print("console errors:", len(errors)); [print("  ", e[:200]) for e in errors[:10]]
 print("qa failures:", len(fails)); [print("  ", f[:200]) for f in fails]
 print("portrait notice visible:", turn_visible)
-sys.exit(1 if fails or errors or not turn_visible else 0)
+print("portrait notice dismissed by button:", turn_dismissed)
+sys.exit(1 if fails or errors or not turn_visible or not turn_dismissed else 0)

@@ -66,7 +66,9 @@ with sync_playwright() as p:
     qa("field:0", 1200); qa("find:1", 2000); shot("04b-revisited")   # already in the journal
     qa("press:계속 탐험", 400)
     for i in [0, 2, 3, 4, 5]: qa(f"find:{i}", 1400); qa("press:계속 탐험", 400)
-    page.wait_for_timeout(2600); shot("06-result")
+    # first clear: the otter postcard pops up 2.3 s after the result screen; let it arrive, close it,
+    # then capture the stars/badge/report underneath (the badge has landed by then)
+    page.wait_for_timeout(2600); qa("close", 900); shot("06-result")
     qa("journal:0", 1500); shot("05-journal")
     qa("collect:3", 200); qa("audit", 1500); print([l for l in logs if "GETBEOL_AUDIT" in l][-1:])
     qa("collect:3", 300); qa("journal:2", 1500); shot("05b-journal-complete")

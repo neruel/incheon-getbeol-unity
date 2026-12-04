@@ -57,7 +57,7 @@
         "서울대 해양저서생태학연구실"
       ],
       "motion": "none",
-      "url": "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/533828"
+      "url": "https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000028373"
     },
     {
       "id": "dongjuk",
@@ -113,7 +113,7 @@
       "status": "멸종위기 야생생물 II급",
       "sources": [
         "국립생태원 멸종위기종 포털",
-        "2022년 송도 번식 약 2,900마리 (세계 번식 개체군의 약 11%)"
+        "인천 송도 갯벌 번식 기록"
       ],
       "motion": "bob",
       "url": "https://www.nie.re.kr/nie/bbs/BMSR00085/view.do?boardId=695967432&menuNo=200347"
@@ -231,7 +231,8 @@
       "hint": "노란 부리를 가진 하얀 새",
       "status": "멸종위기 야생생물 I급 · 천연기념물",
       "sources": [
-        "인천발전연구원 보고서 99-06(1999), 강화도 103마리 관찰"
+        "인천발전연구원 보고서 99-06(1999)",
+        "국립생태원 멸종위기종 포털"
       ],
       "motion": "bob",
       "url": "https://www.nie.re.kr/nie/pgm/edSpecies/view.do?menuNo=200121&speciesSn=23"
@@ -249,7 +250,7 @@
       "hint": "몸보다 큰 하얀 집게 하나를 흔드는 작은 게",
       "status": "멸종위기 야생생물 II급 · 해양보호생물",
       "sources": [
-        "경향신문(2020) 영종2지구 약 203만 마리",
+        "경향신문(2020)",
         "한국일보(2025)"
       ],
       "motion": "wave",

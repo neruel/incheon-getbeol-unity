@@ -42,6 +42,21 @@ namespace Getbeol.Tests
         }
 
         [Test]
+        public void CreatureReferencesExcludeRestUrlsAndUnverifiedPopulationCounts()
+        {
+            var excludedCounts = new[] { "2,900", "11%", "103마리", "203만" };
+            foreach (var creature in catalog.creatures)
+            {
+                StringAssert.DoesNotContain("/rest/", creature.url ?? "", creature.id);
+                foreach (var source in creature.sources ?? System.Array.Empty<string>())
+                {
+                    foreach (var count in excludedCounts)
+                        StringAssert.DoesNotContain(count, source ?? "", creature.id);
+                }
+            }
+        }
+
+        [Test]
         public void JournalMarksSpeciesSeenOnceAndPersistsIt()
         {
             const string id = "specimen";
